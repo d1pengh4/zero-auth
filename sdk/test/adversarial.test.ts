@@ -110,4 +110,9 @@ test("freshness: cannot use a fake 't=' from the attacker-controlled Subject", a
   await assert.rejects(noir.execute(inputs as any));
 });
 
+test("anonymous mode cannot run without a device secret (would collapse every pseudonym to one value)", async () => {
+  await assert.rejects(run((i) => { i.anonymous = true; i.secret = "0"; }));
+  await run((i) => { i.anonymous = true; i.secret = "0x1234"; });
+});
+
 test("after", async () => destroyHasher());

@@ -32,7 +32,8 @@ pub struct Claim {
     pub registry_root: Field,
     /// lowercased sender domain, or empty when the prover chose not to reveal it
     pub domain: BoundedVec<u8, MAX_DOMAIN_LENGTH>,
-    /// pedersen(lowercased address, scope): one account per person per service
+    /// unique mode: pedersen(lowercased address, scope), one account per person per service
+    /// anonymous mode: pedersen(device secret, scope), a pseudonym nobody (not even the org) can link
     pub nullifier: Field,
 }
 
@@ -57,6 +58,8 @@ pub fn email_claim<let KEY_LIMBS: u32>(
     scope: Field,
     reveal_domain: bool,
     min_timestamp: u64,
+    anonymous: bool,
+    secret: Field,
 ) -> Claim {
     let (lower, len) = from_address(header, from_header_sequence, from_address_sequence, at_index);
 
@@ -99,8 +102,17 @@ pub fn email_claim<let KEY_LIMBS: u32>(
     preimage[ADDRESS_LIMBS] = len as Field;
     preimage[ADDRESS_LIMBS + 1] = scope;
 
+    // Address-derived nullifiers stop duplicate accounts but anyone holding the member list (the org,
+    // an HR team running the "anonymous" board) can recompute them. Anonymous mode trades duplicate-
+    // account protection for unlinkability; the verifier sees which mode was used and sets policy.
+    let nullifier = if anonymous {
+        assert(secret != 0, "Anonymous mode needs a device secret");
+        pedersen_hash([secret, scope, 1])
+    } else {
+        pedersen_hash(preimage)
+    };
     let disclosed = if reveal_domain { domain } else { BoundedVec::new() };
-    Claim { registry_root, domain: disclosed, nullifier: pedersen_hash(preimage) }
+    Claim { registry_root, domain: disclosed, nullifier }
 }
 
 /**

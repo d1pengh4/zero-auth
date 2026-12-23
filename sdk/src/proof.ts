@@ -26,6 +26,8 @@ export interface VerifyOptions {
   maxAgeDays?: number;
   /** Session nonce you issued for this sign-up; rejects proofs made for any other session */
   challenge?: string;
+  /** Accept anonymous-mode proofs (unlinkable pseudonyms; one member may hold several). Default false. */
+  allowAnonymous?: boolean;
   /** Require the prover to disclose the organization */
   requireDomain?: boolean;
   /** Reject 1024-bit DKIM keys for high-assurance flows */
@@ -47,7 +49,9 @@ export interface VerifiedClaim {
   /** Unix time the mail is proven to be no older than (0 = not proven) */
   freshSince?: number;
   keyBits?: KeyBits;
-  /** Stable per (person, scope). Store this instead of an email to block duplicate sign-ups. */
+  /** unique: one per person per service. anonymous: a pseudonym, not duplicate-proof */
+  mode?: "unique" | "anonymous";
+  /** Stable per (person, scope) in unique mode. Store this instead of an email to block duplicate sign-ups. */
   nullifier?: string;
 }
 
@@ -110,6 +114,9 @@ export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<Verifie
   if (BigInt(out.scope) !== BigInt(scopeToField(opts.scope))) {
     return { valid: false, reason: "Proof was generated for a different service (scope mismatch)" };
   }
+  if (out.anonymous && !opts.allowAnonymous) {
+    return { valid: false, reason: "This service requires unique (duplicate-proof) membership, not an anonymous pseudonym" };
+  }
   const expectedChallenge = opts.challenge ? BigInt(scopeToField(`challenge:${opts.challenge}`)) : 0n;
   if (BigInt(out.challenge) !== expectedChallenge) {
     return { valid: false, reason: "Proof was generated for a different session (challenge mismatch)" };
@@ -138,24 +145,26 @@ export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<Verifie
     organization: domain ? opts.registry?.find((o) => o.domain === domain)?.name : undefined,
     freshSince: out.minTimestamp,
     keyBits: p.keyBits,
+    mode: out.anonymous ? "anonymous" : "unique",
     nullifier: out.nullifier,
   };
 }
 
-/** Layout: scope, reveal_domain, min_timestamp, challenge | root | domain.storage[64], domain.len | nullifier */
+/** Layout: scope, reveal_domain, min_timestamp, challenge, anonymous | root | domain.storage[64], domain.len | nullifier */
 export function decodePublicInputs(pi: string[]) {
-  const expected = 4 + 1 + MAX_DOMAIN_LENGTH + 1 + 1;
+  const expected = 5 + 1 + MAX_DOMAIN_LENGTH + 1 + 1;
   if (pi.length !== expected) throw new Error(`Expected ${expected} public inputs, got ${pi.length}`);
   const n = (x: string) => Number(BigInt(x));
-  const len = n(pi[5 + MAX_DOMAIN_LENGTH]);
+  const len = n(pi[6 + MAX_DOMAIN_LENGTH]);
   if (len > MAX_DOMAIN_LENGTH) throw new Error("Bad domain length");
   return {
     scope: pi[0],
     revealDomain: BigInt(pi[1]) === 1n,
     minTimestamp: n(pi[2]),
     challenge: pi[3],
-    registryRoot: pi[4],
-    domain: String.fromCharCode(...pi.slice(5, 5 + len).map(n)),
+    anonymous: BigInt(pi[4]) === 1n,
+    registryRoot: pi[5],
+    domain: String.fromCharCode(...pi.slice(6, 6 + len).map(n)),
     nullifier: toHex(pi[expected - 1]),
   };
 }

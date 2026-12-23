@@ -6,16 +6,18 @@
 
 ```ts
 // 사용자 기기 (브라우저): 메일은 기기 밖으로 나가지 않음
+await preload();                // 페이지를 열 때 프로버 예열
 const proof = await prove(eml, {
-  scope: "campus-market.kr",   // 이 서비스 전용 증명
-  set: universities,           // 한국 대학 집합 (company / public / hospital ...)
-  revealDomain: false,         // 어느 대학인지도 숨기기
-  minTimestamp: now - 30 * DAY // 최근 30일 내 활성 계정임을 증명
+  scope: "campus-market.kr",    // 이 서비스 전용 증명
+  challenge: sessionNonce,      // 이 가입 세션 전용 (가로챈 증명 재사용 불가)
+  set: universities,            // 한국 대학 집합 (company / public / hospital ...)
+  revealDomain: false,          // 어느 대학인지도 숨기기
+  minTimestamp: now - 30 * DAY, // 최근 30일 내 활성 계정임을 증명
 });
 
-// 서비스 서버: 네트워크 호출 없이 약 20ms
-const r = await verify(proof, { scope: "campus-market.kr", accept: [universities], maxAgeDays: 30 });
-// → { valid: true, category: "university", nullifier: "0x…", domain: undefined }
+// 서비스 서버: 네트워크 호출 없음
+const r = await verify(proof, { scope: "campus-market.kr", challenge: sessionNonce, accept: [universities], maxAgeDays: 30 });
+// → { valid: true, category: "university", mode: "unique", nullifier: "0x…", domain: undefined }
 ```
 
 ## 왜 ZERO인가
@@ -98,17 +100,14 @@ DNS에서 키를 찾았다는 뜻이며, 실제 직원·학생 메일함 서명�
 | 내부 고발·익명 설문 | 아무 집합 | 기관명 숨김 + 최근 7일 |
 | 학생 할인 | `university` | 최근 30일 (졸업생 거르기) |
 
-## 보안 모델과 한계
+## 보안
 
-- **신뢰 기준점은 레지스트리**: 집합 루트는 공개된 레지스트리 파일에서 누구나 재계산할 수 있습니다. 레지스트리가 오염되면 위조가 가능하므로 DNS 관측 날짜와 함께 공개·감사 가능하게 관리합니다.
-- **기관 관리자 신뢰**: 기관 메일 관리자는 계정을 임의로 만들 수 있습니다. ZERO가 증명하는 것은 "기관이 발급한 메일함"입니다.
-- **1024비트 RSA**: 공개적으로 인수분해된 사례는 없지만 국가 수준 공격자에게는 약한 키입니다. 보안 수준이 높아야 하는 서비스는 `minKeyBits: 2048`을 쓰세요.
-- **nullifier 역추적**: 이메일 목록을 가진 검증자는 후보 주소마다 nullifier를 계산해 대조할 수 있습니다(익명 모드 포함).
-- **신선도는 "최근 발송"**: 퇴사자나 졸업생이라도 계정이 살아 있어 메일을 보낼 수 있으면 통과합니다. `t=` 태그가 없는 발신 서버도 있습니다.
-- **`t=` 파싱**: 서명된 DKIM 헤더 안에서 `; t=` 형태의 태그만 인정합니다.
-- **크기 상한**: 서명 대상 헤더 759바이트, From 필드 192바이트, 주소 128자, DKIM 헤더 512바이트입니다. 넘으면 SDK가 제목을 짧게 해서 다시 보내라고 안내합니다.
-- **업스트림 경고**: 컴파일 중 `noir-bignum v0.6.0`의 Brillig 경고가 나옵니다(zkemail.nr 공통).
-- **감사 전**: 회로는 아직 외부 보안 감사를 받지 않았습니다.
+자세한 내용은 [SECURITY.md](SECURITY.md)에 있습니다(위협 모델, 발견하고 고친 취약점 8건, 남은 위험).
+
+- **세션 바인딩**: `challenge`로 증명을 가입 세션 하나에 묶습니다.
+- **nullifier 모드**: `unique`(한 사람당 하나, 주소 목록 보유자는 역추적 가능)와 `anonymous`(기기 비밀값 기반 가명, 기관도 역추적 불가, 가명 여러 개 생성 가능) 중 서비스가 고릅니다(`allowAnonymous`). 두 성질을 동시에 갖는 것은 신뢰할 제3자 없이는 원리적으로 불가능합니다.
+- **레지스트리 무결성**: 리졸버 3곳 합의, ESP 키 차단, 키 이력과 교체 유예 기간, 폐기 키 제외.
+- **검증 현황**: Noir 단위 테스트, 공격 테스트, end-to-end 테스트, 실제 운영 메일(iCloud, Outlook/M365) 통과. 실제 한국 기관 메일 검증과 외부 감사는 아직입니다.
 
 ## 구조
 
@@ -131,7 +130,8 @@ fixtures/      테스트용 DKIM 서명 메일 (가상 기관)
 cd sdk && npm install
 npm run circuit    # 회로 컴파일 + 검증키 생성
 npm run fixture    # 테스트용 서명 메일 생성
-npm test           # end-to-end 테스트 10개 (실제 ZK 증명, 약 5분)
+npm test           # 공격 테스트 + end-to-end 테스트 (실제 ZK 증명, 약 6분)
+npx tsx scripts/real-mail.ts a.eml  # 실제 메일로 파이프라인 검증
 npm run registry   # DNS에서 기관 DKIM 키 갱신 + 집합 루트 재계산
 
 cd ../demo && npm install
@@ -145,11 +145,14 @@ node scripts/record.mjs video && node scripts/make-video.mjs video   # 데모 �
 - [x] 기관 집합 일반화 (대학·기업·공공·병원), 선택적 공개, 신선도 증명
 - [x] 브라우저 증명, 데모, 데모 영상
 - [x] ESP 키 차단
-- [ ] 실제 기관 메일로 레지스트리 검증, 공공기관 셀렉터 수집
+- [x] 자체 보안 리뷰 (취약점 8건 수정), 세션 바인딩, 익명 모드, 레지스트리 강화
+- [x] 실제 운영 메일(iCloud, Outlook/M365)로 회로 검증
+- [ ] 실제 한국 기관 메일로 레지스트리 검증, 공공기관 셀렉터 수집
+- [ ] 외부 보안 감사
 - [ ] `.eml` 없는 흐름 (Gmail/Outlook API, 브라우저 안에서만)
 - [x] 회로 2^18 → 2^17 (증명 약 1.6~2배 빠름)
 - [ ] 최신 bb 업그레이드, 네이티브 앱 프로버 (WASM 대비 약 2배)
-- [ ] 역추적 불가능한 nullifier
+- [ ] OPRF 기반 nullifier (중복 방지와 역추적 불가를 함께, 신뢰 서버 필요)
 - [ ] 온체인 검증기, 성인 인증(전자여권 NFC), 정부24 전자증명서
 
 ## License

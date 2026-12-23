@@ -26,6 +26,12 @@ export interface PrepareOptions {
   minTimestamp?: number;
   /** Verifier-issued session nonce; binds the proof to this sign-up so a stolen proof cannot be reused */
   challenge?: string;
+  /**
+   * Anonymous mode: derive the nullifier from this device secret (see newDeviceSecret) instead of the
+   * address. Nobody, not even the organization, can link it to a person; the cost is that one member
+   * can create several pseudonyms. Reuse the same secret to keep a stable pseudonym.
+   */
+  anonymousSecret?: string;
   resolver?: Resolver;
 }
 
@@ -114,6 +120,8 @@ export async function prepareEmailInputs(rawEmail: string | Uint8Array, opts: Pr
       registry_index: String(member.index),
       scope: scopeToField(opts.scope),
       challenge: opts.challenge ? scopeToField(`challenge:${opts.challenge}`) : "0",
+      anonymous: !!opts.anonymousSecret,
+      secret: opts.anonymousSecret ?? "0",
       reveal_domain: opts.revealDomain ?? true,
       min_timestamp: String(minTimestamp),
     },
@@ -122,6 +130,12 @@ export async function prepareEmailInputs(rawEmail: string | Uint8Array, opts: Pr
     selector: result.selector,
     signedAt,
   };
+}
+
+/** A random field element to use as an anonymous-mode device secret. Store it to keep a stable pseudonym. */
+export function newDeviceSecret(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(31));
+  return "0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 /** Locate `t=<digits>` as its own tag inside the DKIM-Signature header ("; t=" or ";t="). */

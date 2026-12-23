@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { Noir } from "@noir-lang/noir_js";
 import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
 import {
-  prove, verify, destroy, buildSet, prepareEmailInputs, scopeToField,
+  prove, verify, destroy, buildSet, prepareEmailInputs, scopeToField, newDeviceSecret,
   type Registry, type RegistrySet, type Resolver, type ZeroProof,
 } from "../src/index.js";
 
@@ -125,11 +125,11 @@ test("1024-bit DKIM keys (most Korean universities) -> same person, same nullifi
 
 test("rejects tampered public inputs: disclosed domain or registry root", async () => {
   const forgedDomain = structuredClone(proof);
-  forgedDomain.publicInputs[5] = "0x" + "b".charCodeAt(0).toString(16).padStart(64, "0"); // test.ac.kr -> best.ac.kr
+  forgedDomain.publicInputs[6] = "0x" + "b".charCodeAt(0).toString(16).padStart(64, "0"); // test.ac.kr -> best.ac.kr
   assert.equal((await verify(forgedDomain, { scope: SCOPE, accept: [universities] })).reason, "Invalid proof");
 
   const forgedRoot = structuredClone(proof);
-  forgedRoot.publicInputs[4] = companies.root;
+  forgedRoot.publicInputs[5] = companies.root;
   assert.equal((await verify(forgedRoot, { scope: SCOPE, accept: [companies] })).reason, "Invalid proof");
 });
 
@@ -144,6 +144,26 @@ test("session challenge: a stolen proof cannot be replayed into another sign-up"
   const forged = structuredClone(p);
   forged.publicInputs[3] = scopeToField("challenge:session-B");
   assert.equal((await verify(forged, { scope: SCOPE, accept: [universities], challenge: "session-B" })).reason, "Invalid proof");
+});
+
+test("anonymous mode: pseudonym unlinkable to the address, stable per device secret, opt-in for verifiers", async () => {
+  const secret = newDeviceSecret();
+  const p = await prove(fx("student.eml"), { scope: SCOPE, set: universities, revealDomain: false, anonymousSecret: secret, resolver });
+  assert.equal((await verify(p, { scope: SCOPE, accept: [universities] })).valid, false, "unique-only services reject it");
+
+  const r = await verify(p, { scope: SCOPE, accept: [universities], allowAnonymous: true });
+  assert.equal(r.valid, true, r.reason);
+  assert.equal(r.mode, "anonymous");
+  assert.notEqual(r.nullifier, await nullifierOf(proof), "not derivable from the address");
+
+  // same secret, different email of the same person -> same pseudonym
+  const p2 = await prove(fx("student-upper.eml"), { scope: SCOPE, set: universities, revealDomain: false, anonymousSecret: secret, resolver });
+  assert.equal((await verify(p2, { scope: SCOPE, accept: [universities], allowAnonymous: true })).nullifier, r.nullifier);
+
+  // flipping the public mode flag on a unique proof breaks the SNARK
+  const forged = structuredClone(proof);
+  forged.publicInputs[4] = "0x" + "1".padStart(64, "0");
+  assert.equal((await verify(forged, { scope: SCOPE, accept: [universities], allowAnonymous: true })).reason, "Invalid proof");
 });
 
 test("rejects an email whose content was modified after signing", async () => {
