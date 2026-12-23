@@ -5,7 +5,7 @@ import { generateEmailVerifierInputsFromDKIMResult } from "@zk-email/zkemail-nr"
 import { getAddressHeaderSequence, getHeaderSequence } from "@zk-email/zkemail-nr/dist/utils.js";
 import forge from "node-forge";
 import { scopeToField } from "./scope.js";
-import { hashDkimKey, membership, type RegistrySet } from "./registry.js";
+import { hashDkimKey, membership, type Registry, type RegistrySet } from "./registry.js";
 
 export const MAX_HEADER_LENGTH = 768;
 
@@ -33,6 +33,8 @@ export interface PrepareOptions {
    */
   anonymousSecret?: string;
   resolver?: Resolver;
+  /** Result of inspectEmail on the same mail, to skip repeating the DKIM check */
+  inspection?: EmailInspection;
 }
 
 export interface PreparedEmail {
@@ -44,36 +46,96 @@ export interface PreparedEmail {
   signedAt?: number;
 }
 
+/** What a mail contains and whether ZERO can use it, computed locally before spending time on a proof. */
+export interface EmailInspection {
+  domain: string;
+  selector: string;
+  keyBits: number;
+  keyHash?: string;
+  /** Size of the DKIM-signed header data the circuit has to hash */
+  signedHeaderBytes: number;
+  /** DKIM t= (unix seconds), if the signer set one; required for freshness proofs */
+  signedAt?: number;
+  /** Registry entries whose (domain, key) match this mail; empty = key not registered (yet) */
+  matches: { category: string; organization: string }[];
+  /** Problems that make the mail unprovable, in plain language; empty means a proof can be generated */
+  problems: string[];
+  /** Internal: everything prepareEmailInputs needs, so the DKIM work is not repeated */
+  _dkim?: any;
+}
+
 /**
- * Verify the DKIM signature locally and build circuit inputs.
- * Everything here runs on the user's device; the raw email never leaves it.
+ * Verify DKIM locally and report what this mail can prove. Never throws for user-fixable problems;
+ * they are listed in `problems` instead (e.g. unregistered key, header too long).
  */
-export async function prepareEmailInputs(rawEmail: string | Uint8Array, opts: PrepareOptions): Promise<PreparedEmail> {
+export async function inspectEmail(
+  rawEmail: string | Uint8Array,
+  opts: { registry?: Registry; resolver?: Resolver } = {},
+): Promise<EmailInspection> {
   const verifier = new DkimVerifier({ resolver: opts.resolver ?? (resolveDNSHTTP as Resolver), skipBodyHash: true });
   await writeToStream(verifier, Buffer.from(rawEmail as any) as any);
 
-  if (verifier.headerFrom.length !== 1) throw new Error("Email must have exactly one From address");
-  const fromDomain = verifier.headerFrom[0].split("@")[1]?.toLowerCase();
-  const result = verifier.results.find((r: any) => r.signingDomain?.toLowerCase() === fromDomain);
-  if (!result) throw new Error(`No DKIM signature from ${fromDomain}`);
-  if (result.status.result !== "pass") throw new Error(`DKIM verification failed: ${result.status.comment}`);
-  const keyBits = result.modulusLength;
-  if (keyBits !== 1024 && keyBits !== 2048) throw new Error(`Unsupported DKIM key size: ${keyBits}`);
+  const problems: string[] = [];
+  if (verifier.headerFrom.length !== 1) {
+    return { domain: "", selector: "", keyBits: 0, signedHeaderBytes: 0, matches: [], problems: ["Email must have exactly one From address"] };
+  }
+  const domain = verifier.headerFrom[0].split("@")[1]?.toLowerCase() ?? "";
+  const result = verifier.results.find((r: any) => r.signingDomain?.toLowerCase() === domain);
+  if (!result) {
+    const others = verifier.results.map((r: any) => r.signingDomain).filter(Boolean);
+    return {
+      domain, selector: "", keyBits: 0, signedHeaderBytes: 0, matches: [],
+      problems: [`No DKIM signature from ${domain}${others.length ? ` (only from ${others.join(", ")}: a relay or mailing list?)` : ""}`],
+    };
+  }
+  if (result.status.result !== "pass") {
+    return { domain, selector: result.selector, keyBits: result.modulusLength ?? 0, signedHeaderBytes: 0, matches: [], problems: [`DKIM verification failed: ${result.status.comment}`] };
+  }
 
+  const keyBits = result.modulusLength;
+  if (keyBits !== 1024 && keyBits !== 2048) problems.push(`Unsupported DKIM key size: ${keyBits}`);
   const headers: Buffer = result.status.signature_header;
   // the circuit parses canonicalized header names ("from:"), which only relaxed canonicalization produces
   const dkimField = /(?:^|\r\n)dkim-signature:([^\r]*)$/.exec(headers.toString("latin1"))?.[1] ?? "";
   if (!/(?:^|;)\s*c=relaxed/.test(dkimField)) {
-    throw new Error("This mail server signs with simple header canonicalization, which is not supported yet");
+    problems.push("This mail server signs with simple header canonicalization, which is not supported yet");
   }
   // SHA-256 padding needs 9 bytes; keep the subject short if a mail server signs many headers
   if (headers.length + 9 > MAX_HEADER_LENGTH) {
-    throw new Error(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH - 9}); resend with a short subject`);
+    problems.push(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH - 9}); resend with a short subject`);
   }
+  const dkimSeq = getHeaderSequence(headers, "dkim-signature");
+  const { value: signedAt } = findTimestamp(headers, dkimSeq);
 
   const publicKeyPem = result.publicKey.toString();
-  const { keyHash } = await hashDkimKey(publicKeyPem);
-  const member = membership(opts.set, fromDomain, keyBits, keyHash);
+  const keyHash = keyBits === 1024 || keyBits === 2048 ? (await hashDkimKey(publicKeyPem)).keyHash : undefined;
+  const matches = (opts.registry ?? []).flatMap((o) =>
+    o.domain === domain && o.keys.some((k) => k.bits === keyBits && keyHash && BigInt(k.keyHash) === BigInt(keyHash))
+      ? [{ category: o.category, organization: o.name }]
+      : [],
+  );
+
+  return {
+    domain, selector: result.selector, keyBits, keyHash, signedHeaderBytes: headers.length, signedAt, matches, problems,
+    _dkim: { result, headers, publicKeyPem, dkimSeq },
+  };
+}
+
+/**
+ * Verify the DKIM signature locally and build circuit inputs.
+ * Everything here runs on the user's device; the raw email never leaves it.
+ */
+export async function prepareEmailInputs(
+  rawEmail: string | Uint8Array,
+  opts: PrepareOptions,
+): Promise<PreparedEmail> {
+  const info = opts.inspection?._dkim ? opts.inspection : await inspectEmail(rawEmail, { resolver: opts.resolver });
+  if (info.problems.length) throw new Error(info.problems[0]);
+  const { result, headers, publicKeyPem, dkimSeq } = info._dkim;
+  const fromDomain = info.domain;
+  const keyBits = info.keyBits as KeyBits;
+
+  const member = membership(opts.set, fromDomain, keyBits, info.keyHash!);
   if (!member) throw new Error(`${fromDomain} (${result.selector}, ${keyBits}-bit) is not in the "${opts.set.category}" registry`);
 
   const base = generateEmailVerifierInputsFromDKIMResult(
@@ -98,7 +160,6 @@ export async function prepareEmailInputs(rawEmail: string | Uint8Array, opts: Pr
   const at = address.indexOf("@");
   if (at <= 0 || address.indexOf("@", at + 1) !== -1) throw new Error("Malformed From address");
 
-  const dkimSeq = getHeaderSequence(headers, "dkim-signature");
   const { index: timestampIndex, value: signedAt } = findTimestamp(headers, dkimSeq);
   const minTimestamp = opts.minTimestamp ?? 0;
   if (minTimestamp) {

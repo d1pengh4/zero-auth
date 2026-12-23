@@ -1,0 +1,27 @@
+.toplink { color: var(--muted); text-decoration: none; font-size: 14px; }
+.toplink:hover { color: var(--text); }
+.app { max-width: 860px; width: 100%; margin: 0 auto; padding: 24px 16px; display: grid; gap: 18px; }
+.drop { display: grid; gap: 6px; place-items: center; text-align: center; padding: 36px 16px; border: 2px dashed #3a4156; border-radius: 14px; cursor: pointer; transition: .2s; }
+.drop:hover, .drop.over { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.drop span { color: var(--muted); font-size: 13px; }
+.guide { font-size: 14px; color: #c7ccd8; }
+.guide summary { cursor: pointer; color: var(--accent-2); }
+.guide li { margin: 6px 0; }
+.guide p { color: var(--muted); font-size: 13px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.fact { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.fact span { display: block; color: var(--muted); font-size: 12px; }
+.fact b { font-size: 15px; word-break: break-all; }
+.fact.ok b { color: var(--ok); }
+.fact.warn b { color: var(--warn); }
+.fact.bad b { color: var(--bad); }
+.problems:empty { display: none; }
+.problems { background: color-mix(in srgb, var(--bad) 12%, transparent); border: 1px solid color-mix(in srgb, var(--bad) 45%, transparent); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.problems li { margin: 4px 0; }
+.problems small { color: var(--muted); }
+.options { align-items: center; }
+.options select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; margin-left: 6px; }
+.toggle input:disabled + span { opacity: .35; }
+.progress { font-family: var(--mono); font-size: 13px; color: var(--accent-2); min-height: 18px; }
+.public { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 0; max-height: 260px; overflow: auto; }
+@media (max-width: 600px) { .top { padding: 14px 16px; } .tabs { display: none; } }

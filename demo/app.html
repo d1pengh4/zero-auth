@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZERO 인증</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/app.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="logo">0</span><div><b>ZERO</b><small>내 기관 메일로 실제 인증해 보기</small></div></div>
+      <a class="toplink" href="/">시나리오 데모 →</a>
+    </header>
+
+    <main class="app">
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>1. 기관 메일 불러오기 <em>파일은 업로드되지 않고 이 브라우저 안에서만 읽습니다</em></div>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".eml,message/rfc822" hidden />
+          <b>.eml 파일을 여기에 끌어다 놓거나 클릭하세요</b>
+          <span>학교·회사 계정으로 보낸 아무 메일 (예: 나에게 보내기)</span>
+        </label>
+        <details class="guide">
+          <summary>.eml 파일 받는 법</summary>
+          <ul>
+            <li><b>Gmail / Google Workspace</b>: 보낸편지함의 메일 열기 → ⋮ → <i>원본 보기</i> → <i>원본 다운로드</i></li>
+            <li><b>Outlook 웹 / Microsoft 365</b>: 메일 열기 → … → <i>저장</i> 또는 <i>다른 이름으로 다운로드</i> (.eml)</li>
+            <li><b>Apple Mail</b>: 메일 선택 → 파일 → <i>다른 이름으로 저장</i> → 형식 '원본 메시지 소스'</li>
+            <li><b>네이버 메일</b>: 메일 열기 → 더보기 → <i>원본 보기</i> → 내용을 .eml로 저장</li>
+          </ul>
+          <p>제목은 짧게 하세요. 서명된 헤더가 759바이트를 넘으면 증명할 수 없습니다.</p>
+        </details>
+      </section>
+
+      <section class="panel" id="inspect" hidden>
+        <div class="panel-head"><span class="dot"></span>2. 메일 분석 결과 <em>공개되지 않는 정보 포함</em></div>
+        <div class="facts" id="facts"></div>
+        <div class="problems" id="problems"></div>
+        <div class="options" id="options">
+          <label>집합 <select id="opt-set"></select></label>
+          <label class="toggle"><input type="checkbox" id="opt-reveal" checked /><span></span>기관명 공개</label>
+          <label class="toggle"><input type="checkbox" id="opt-fresh" /><span></span>최근 30일 내 메일 증명</label>
+          <label class="toggle"><input type="checkbox" id="opt-anon" /><span></span>익명 모드 (기관도 추적 불가)</label>
+        </div>
+        <button class="primary" id="btn-prove">영지식 증명 생성</button>
+        <button class="secondary" id="btn-test" hidden>⚠️ 테스트 모드로 증명 (미등록 키, 신뢰 불가)</button>
+        <div class="progress" id="progress"></div>
+      </section>
+
+      <section class="panel" id="result-panel" hidden>
+        <div class="panel-head"><span class="dot"></span>3. 결과 <em>서비스가 받는 것은 이 증명뿐입니다</em></div>
+        <div class="result" id="result"></div>
+        <pre class="public" id="public"></pre>
+        <button class="secondary" id="btn-download">증명 파일 저장 (.json)</button>
+      </section>
+    </main>
+    <footer class="foot">ZERO는 메일 서버가 붙인 DKIM 전자서명을 영지식으로 검증합니다. 이메일 주소·이름·내용은 증명에 들어가지 않습니다.</footer>
+    <script type="module" src="/src/app.ts"></script>
+  </body>
+</html>
