@@ -2,18 +2,45 @@
   {
     "domain": "test.ac.kr",
     "name": "테스트대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "zero2026",
         "bits": 2048,
-        "modulusHash": "0x2f1a6cfca7a082f0a6c2ce07c165f1cb470c94288ce2ed184c132ae9dbcda31b",
-        "redcHash": "0x048cee33980fdea02453ea4a22095fbc580e918ccb592a2dfc6c2f9e69319201"
+        "modulusHash": "0x230d8b3eac06d285b08c1d612b111219596af996970966e81644d756f9929a90",
+        "redcHash": "0x1fa68ed4abe103ec0a882e24f0c623ede603722d65942a0d7e5050aa5994a091"
       },
       {
         "selector": "zero1024",
         "bits": 1024,
-        "modulusHash": "0x0550ea47e0b757ed765138b5f6446586fbdc75892056d1e49559e774f3a95fc2",
-        "redcHash": "0x20ba051f0550eb6902b37dfd4f33c8309b76da6f0e97e5ebbca3af61a9d3295e"
+        "modulusHash": "0x25413b7f5df7956afd3d18fcc1391cbd4f6211fa09180e57b8b96e455a15ce2c",
+        "redcHash": "0x219e1eff3dbb2f159716e45da2d80d97b0cdeef163d0d92eb301c0dd15e5bcae"
+      }
+    ]
+  },
+  {
+    "domain": "other.ac.kr",
+    "name": "다른대학교",
+    "category": "university",
+    "keys": [
+      {
+        "selector": "s1",
+        "bits": 2048,
+        "modulusHash": "0x0b1015a391453a887a2ab7a1cf29a180c4c90d3449ab16dca61c7af8fe9de5c6",
+        "redcHash": "0x0c2f79c9e63dd8f9b4793f39ecbd1f735162df495d55d09ca79dca270e544322"
+      }
+    ]
+  },
+  {
+    "domain": "testcorp.co.kr",
+    "name": "테스트전자",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 2048,
+        "modulusHash": "0x0f480dc0855306c10f1616d346c9485d9ee84d2e17dfa6a90ff4edf88ec0f27f",
+        "redcHash": "0x2ef809d8e9b9cc944e1a72a2792e9ca08d0fee2a0cd9111ad37f631f952e1f64"
       }
     ]
   }

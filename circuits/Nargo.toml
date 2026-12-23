@@ -1,2 +1,2 @@
 [workspace]
-members = ["core", "student_2048", "student_1024"]
+members = ["core", "email_2048", "email_1024"]

@@ -1,0 +1,18 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=test.ac.kr;
+ h=Content-Type: MIME-Version: Message-ID: Date: Subject: To: From;
+ q=dns/txt; s=zero2026; t=1734915600;
+ bh=8+4+RuU/Qxkh0iZpUHzyqWbcN9HKI3kXayWVINMnXWU=;
+ b=V0cieevNtE+D9gDzagw8L4HBeCAFDCC8JXVr6v6Y40zRDE7y6YoYZkvViddSH8QNaYnl1PS6H
+ 7TlfOXeYroeJALgaGAPIPjpR76lhgyChJ3sJ1vLVFDfsm7hOjiT15BuWQDL9qugo+T36/dllBhs
+ db2p2Ge0fSLhrOtBE+GJTUSl3QL6wKLfPJFZrcubo7yTQFyvl16UEEnkOl4DzhlS3sPxWadZtPQ
+ yzluOuQdznTs9+P12tItFuFNOjUkZ6ch96qKBNUL/eQgE99+MJ6ZVyJKXW1PWjadgas85zo8noD
+ mtdSt6zqu0aoWEHa/95ltgzcJ8Q0QCGU0uDBOFO5zCaA==
+From: Hong Gildong <gildong@test.ac.kr>
+To: verify@zero.id
+Subject: two years ago
+Date: Mon, 23 Dec 2024 01:00:00 GMT
+Message-ID: <9j9v4poqle7@test.ac.kr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+ZERO verification

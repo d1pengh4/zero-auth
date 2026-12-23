@@ -1,6 +1,6 @@
 /**
- * Generate a DKIM-signed test email from a fake university (test.ac.kr) plus a matching registry.
- * Lets the full prove/verify flow run offline without a real student mailbox.
+ * Generate DKIM-signed test emails from fake organizations plus a matching registry.
+ * Lets the full prove/verify flow run offline without real mailboxes.
  */
 import { generateKeyPairSync } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -8,8 +8,8 @@ import { dkimSign } from "mailauth";
 import { hashDkimKey, type Registry } from "../src/index.js";
 
 const OUT = new URL("../../fixtures/", import.meta.url);
-const DOMAIN = "test.ac.kr";
-const SELECTOR = "zero2026";
+// fixed clock so freshness tests are deterministic
+export const NOW = Date.parse("2026-12-23T10:00:00+09:00");
 
 function keypair(bits: number) {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: bits });
@@ -18,56 +18,62 @@ function keypair(bits: number) {
     pub: publicKey.export({ type: "spki", format: "pem" }).toString(),
   };
 }
-const k2048 = keypair(2048);
-const k1024 = keypair(1024);
-// most Korean universities still publish 1024-bit DKIM keys, so both sizes are first-class
-const SELECTOR_1024 = "zero1024";
 
-async function signed(from: string, subject: string, key = k2048, selector = SELECTOR) {
+const orgs = {
+  uni: { domain: "test.ac.kr", name: "테스트대학교", category: "university", selector: "zero2026", key: keypair(2048) },
+  // most Korean universities still publish 1024-bit DKIM keys, so both sizes are first-class
+  uni1024: { domain: "test.ac.kr", name: "테스트대학교", category: "university", selector: "zero1024", key: keypair(1024) },
+  uni2: { domain: "other.ac.kr", name: "다른대학교", category: "university", selector: "s1", key: keypair(2048) },
+  corp: { domain: "testcorp.co.kr", name: "테스트전자", category: "company", selector: "selector1", key: keypair(2048) },
+} as const;
+type Org = (typeof orgs)[keyof typeof orgs];
+
+async function signed(org: Org, from: string, subject: string, signTime = new Date(NOW)) {
   const message = [
     `From: Hong Gildong <${from}>`,
     `To: verify@zero.id`,
     `Subject: ${subject}`,
-    `Date: Wed, 23 Dec 2026 10:00:00 +0900`,
-    `Message-ID: <${Math.random().toString(36).slice(2)}@${DOMAIN}>`,
+    `Date: ${signTime.toUTCString()}`,
+    `Message-ID: <${Math.random().toString(36).slice(2)}@${org.domain}>`,
     `MIME-Version: 1.0`,
     `Content-Type: text/plain; charset=utf-8`,
     ``,
-    `ZERO student verification`,
+    `ZERO verification`,
     ``,
   ].join("\r\n");
   const res = await dkimSign(message, {
     canonicalization: "relaxed/relaxed",
-    signatureData: [{ signingDomain: DOMAIN, selector, privateKey: key.priv, algorithm: "rsa-sha256" }],
+    signTime,
+    signatureData: [{ signingDomain: org.domain, selector: org.selector, privateKey: org.key.priv, algorithm: "rsa-sha256" }],
   });
   if (res.errors?.length) throw new Error(JSON.stringify(res.errors));
   return res.signatures + message;
 }
 
 mkdirSync(OUT, { recursive: true });
-writeFileSync(new URL("student.eml", OUT), await signed("gildong@test.ac.kr", "hello"));
+const w = async (name: string, mail: Promise<string>) => writeFileSync(new URL(name, OUT), await mail);
+await w("student.eml", signed(orgs.uni, "gildong@test.ac.kr", "hello"));
 // same student, different capitalisation and a different email: must produce the same nullifier
-writeFileSync(new URL("student-upper.eml", OUT), await signed("GilDong@Test.AC.KR", "second mail"));
-writeFileSync(new URL("other-student.eml", OUT), await signed("chulsoo@test.ac.kr", "hi"));
-writeFileSync(new URL("student-1024.eml", OUT), await signed("gildong@test.ac.kr", "legacy key", k1024, SELECTOR_1024));
+await w("student-upper.eml", signed(orgs.uni, "GilDong@Test.AC.KR", "second mail"));
+await w("other-student.eml", signed(orgs.uni, "chulsoo@test.ac.kr", "hi"));
+await w("student-1024.eml", signed(orgs.uni1024, "gildong@test.ac.kr", "legacy key"));
+await w("student-old.eml", signed(orgs.uni, "gildong@test.ac.kr", "two years ago", new Date(NOW - 730 * 86400_000)));
+await w("employee.eml", signed(orgs.corp, "younghee@testcorp.co.kr", "work mail"));
 
-const registry: Registry = [
-  {
-    domain: DOMAIN,
-    name: "테스트대학교",
-    keys: [
-      { selector: SELECTOR, ...(await hashDkimKey(k2048.pub)) },
-      { selector: SELECTOR_1024, ...(await hashDkimKey(k1024.pub)) },
-    ],
-  },
-];
+const registry: Registry = [];
+for (const o of Object.values(orgs)) {
+  let entry = registry.find((r) => r.domain === o.domain);
+  if (!entry) registry.push((entry = { domain: o.domain, name: o.name, category: o.category, keys: [] }));
+  entry.keys.push({ selector: o.selector, ...(await hashDkimKey(o.key.pub)) });
+}
 writeFileSync(new URL("test-registry.json", OUT), JSON.stringify(registry, null, 2) + "\n");
 
-// DNS TXT record values for the offline resolver used in tests
-const txt = (pem: string) => `v=DKIM1; k=rsa; p=${pem.replace(/-----[^-]+-----|\s/g, "")}`;
-const dns = {
-  [`${SELECTOR}._domainkey.${DOMAIN}`]: txt(k2048.pub),
-  [`${SELECTOR_1024}._domainkey.${DOMAIN}`]: txt(k1024.pub),
-};
+// DNS TXT records for the offline resolver used in tests and the demo
+const dns = Object.fromEntries(
+  Object.values(orgs).map((o) => [
+    `${o.selector}._domainkey.${o.domain}`,
+    `v=DKIM1; k=rsa; p=${o.key.pub.replace(/-----[^-]+-----|\s/g, "")}`,
+  ]),
+);
 writeFileSync(new URL("test-dns.json", OUT), JSON.stringify(dns, null, 2) + "\n");
 console.log("fixtures written to", OUT.pathname);

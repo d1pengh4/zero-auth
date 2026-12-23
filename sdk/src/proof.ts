@@ -1,106 +1,146 @@
 import { Noir, type CompiledCircuit } from "@noir-lang/noir_js";
 import { UltraHonkBackend, BarretenbergVerifier } from "@aztec/bb.js";
-import { readFileSync } from "node:fs";
-import c1024 from "../circuit/zero_student_1024.json" with { type: "json" };
-import c2048 from "../circuit/zero_student_2048.json" with { type: "json" };
-import { prepareStudentInputs, type KeyBits, type Resolver } from "./inputs.js";
+import c1024 from "../circuit/zero_email_1024.json" with { type: "json" };
+import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
+import vks from "../circuit/vks.json" with { type: "json" };
+import { prepareEmailInputs, type KeyBits, type PrepareOptions } from "./inputs.js";
 import { scopeToField } from "./scope.js";
-import { findUniversity, toHex, type Registry } from "./registry.js";
+import { toHex, type Category, type Registry, type RegistrySet } from "./registry.js";
 
 const MAX_DOMAIN_LENGTH = 64;
 
 /** What the user hands to the service. Contains no personal data. */
-export interface StudentProof {
-  version: 1;
-  /** DKIM key size; selects the circuit. Cross-checked against the registry on verify. */
+export interface ZeroProof {
+  version: 2;
+  /** DKIM key size; selects the circuit (also bound inside the registry leaf) */
   keyBits: KeyBits;
   proof: string; // base64
   publicInputs: string[];
 }
 
-export interface VerifiedStudent {
+export interface VerifyOptions {
+  scope: string;
+  /** Registry sets this service accepts, e.g. only Korean universities */
+  accept: RegistrySet[];
+  /** Require a mail signed within the last N days (proves the account is currently active) */
+  maxAgeDays?: number;
+  /** Require the prover to disclose the organization */
+  requireDomain?: boolean;
+  /** Reject 1024-bit DKIM keys for high-assurance flows */
+  minKeyBits?: KeyBits;
+  /** Registry, to map a disclosed domain to an organization name */
+  registry?: Registry;
+  /** Clock override for tests (unix seconds) */
+  now?: number;
+}
+
+export interface VerifiedClaim {
   valid: boolean;
   reason?: string;
+  /** Which set the prover belongs to, e.g. "university" */
+  category?: Category;
+  /** Present only if the prover chose to disclose it */
   domain?: string;
-  university?: string;
+  organization?: string;
+  /** Unix time the mail is proven to be no older than (0 = not proven) */
+  freshSince?: number;
   keyBits?: KeyBits;
-  /** Stable per (student, scope). Store this instead of an email to block duplicate sign-ups. */
+  /** Stable per (person, scope). Store this instead of an email to block duplicate sign-ups. */
   nullifier?: string;
 }
 
 const CIRCUITS: Record<KeyBits, CompiledCircuit> = { 1024: c1024 as CompiledCircuit, 2048: c2048 as CompiledCircuit };
-const vk = (bits: KeyBits) =>
-  new Uint8Array(readFileSync(new URL(`../circuit/zero_student_${bits}.vk`, import.meta.url)));
-const VKS: Record<KeyBits, Uint8Array> = { 1024: vk(1024), 2048: vk(2048) };
+const VKS: Record<KeyBits, Uint8Array> = {
+  1024: new Uint8Array(Buffer.from(vks["1024"], "base64")),
+  2048: new Uint8Array(Buffer.from(vks["2048"], "base64")),
+};
 
 const backends = new Map<KeyBits, UltraHonkBackend>();
 let verifier: BarretenbergVerifier | undefined;
 
-function getBackend(bits: KeyBits) {
+function getBackend(bits: KeyBits, threads?: number) {
   let b = backends.get(bits);
-  if (!b) backends.set(bits, (b = new UltraHonkBackend(CIRCUITS[bits].bytecode, { threads: 4 })));
+  if (!b) backends.set(bits, (b = new UltraHonkBackend(CIRCUITS[bits].bytecode, { threads: threads ?? 4 })));
   return b;
 }
 
 /**
- * Client side: turn a .eml sent from a university account into a zero-knowledge proof.
+ * Client side: turn a .eml sent from an organization account into a zero-knowledge proof.
  * The email address, name and message never leave the device.
  */
-export async function proveStudent(
-  rawEmail: string | Buffer,
-  opts: { scope: string; resolver?: Resolver },
-): Promise<StudentProof> {
-  const { inputs, keyBits } = await prepareStudentInputs(rawEmail, opts.scope, opts.resolver);
+export async function prove(
+  rawEmail: string | Uint8Array,
+  opts: PrepareOptions & { threads?: number; onStep?: (step: "dkim" | "witness" | "proof") => void },
+): Promise<ZeroProof> {
+  opts.onStep?.("dkim");
+  const { inputs, keyBits } = await prepareEmailInputs(rawEmail, opts);
+  opts.onStep?.("witness");
   const { witness } = await new Noir(CIRCUITS[keyBits]).execute(inputs as any);
-  const { proof, publicInputs } = await getBackend(keyBits).generateProof(witness);
-  return { version: 1, keyBits, proof: Buffer.from(proof).toString("base64"), publicInputs };
+  opts.onStep?.("proof");
+  const { proof, publicInputs } = await getBackend(keyBits, opts.threads).generateProof(witness);
+  return { version: 2, keyBits, proof: Buffer.from(proof).toString("base64"), publicInputs };
 }
 
 /**
- * Server side: verify a proof for your service.
- * Checks the SNARK, that it was made for *your* scope, and that the DKIM key belongs to a registered university.
- * Pass `minKeyBits: 2048` for high-assurance flows that should not accept 1024-bit DKIM keys.
+ * Server side: verify a proof for your service. No network calls, ~20ms.
+ * Checks the policy (scope, accepted sets, freshness, disclosure, key size) and then the SNARK.
  */
-export async function verifyStudent(
-  p: StudentProof,
-  opts: { scope: string; registry: Registry; minKeyBits?: KeyBits },
-): Promise<VerifiedStudent> {
-  if (p.keyBits !== 1024 && p.keyBits !== 2048) return { valid: false, reason: "Unknown key size" };
+export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<VerifiedClaim> {
+  if (p.version !== 2 || (p.keyBits !== 1024 && p.keyBits !== 2048)) return { valid: false, reason: "Unsupported proof" };
   if (opts.minKeyBits && p.keyBits < opts.minKeyBits) {
     return { valid: false, reason: `DKIM key size ${p.keyBits} below required ${opts.minKeyBits}` };
   }
 
-  const out = decodePublicInputs(p.publicInputs);
+  let out: ReturnType<typeof decodePublicInputs>;
+  try {
+    out = decodePublicInputs(p.publicInputs);
+  } catch (e) {
+    return { valid: false, reason: (e as Error).message };
+  }
   if (BigInt(out.scope) !== BigInt(scopeToField(opts.scope))) {
     return { valid: false, reason: "Proof was generated for a different service (scope mismatch)" };
   }
-  const uni = findUniversity(opts.registry, out.domain, p.keyBits, out.modulusHash, out.redcHash);
-  if (!uni) return { valid: false, reason: `DKIM key not registered for ${out.domain}`, domain: out.domain };
+  const set = opts.accept.find((s) => BigInt(s.root) === BigInt(out.registryRoot));
+  if (!set) return { valid: false, reason: "Organization set not accepted by this service" };
+  if (opts.requireDomain && !out.revealDomain) return { valid: false, reason: "This service requires disclosing the organization" };
+  if (opts.maxAgeDays) {
+    const now = opts.now ?? Math.floor(Date.now() / 1000);
+    if (out.minTimestamp < now - opts.maxAgeDays * 86400) {
+      return { valid: false, reason: `Email must be signed within the last ${opts.maxAgeDays} days` };
+    }
+  }
 
   verifier ??= new BarretenbergVerifier({ threads: 1 });
   const ok = await verifier
-    .verifyUltraHonkProof(
-      { proof: new Uint8Array(Buffer.from(p.proof, "base64")), publicInputs: p.publicInputs },
-      VKS[p.keyBits],
-    )
+    .verifyUltraHonkProof({ proof: new Uint8Array(Buffer.from(p.proof, "base64")), publicInputs: p.publicInputs }, VKS[p.keyBits])
     .catch(() => false);
   if (!ok) return { valid: false, reason: "Invalid proof" };
 
-  return { valid: true, domain: out.domain, university: uni.name, keyBits: p.keyBits, nullifier: out.nullifier };
+  const domain = out.revealDomain ? out.domain : undefined;
+  return {
+    valid: true,
+    category: set.category,
+    domain,
+    organization: domain ? opts.registry?.find((o) => o.domain === domain)?.name : undefined,
+    freshSince: out.minTimestamp,
+    keyBits: p.keyBits,
+    nullifier: out.nullifier,
+  };
 }
 
-/** Layout: scope | modulusHash, redcHash | domain.storage[64], domain.len | nullifier */
+/** Layout: scope, reveal_domain, min_timestamp | root | domain.storage[64], domain.len | nullifier */
 export function decodePublicInputs(pi: string[]) {
-  const expected = 1 + 2 + MAX_DOMAIN_LENGTH + 1 + 1;
+  const expected = 3 + 1 + MAX_DOMAIN_LENGTH + 1 + 1;
   if (pi.length !== expected) throw new Error(`Expected ${expected} public inputs, got ${pi.length}`);
-  const len = Number(BigInt(pi[3 + MAX_DOMAIN_LENGTH]));
+  const n = (x: string) => Number(BigInt(x));
+  const len = n(pi[4 + MAX_DOMAIN_LENGTH]);
   if (len > MAX_DOMAIN_LENGTH) throw new Error("Bad domain length");
-  const domain = String.fromCharCode(...pi.slice(3, 3 + len).map((x) => Number(BigInt(x))));
   return {
     scope: pi[0],
-    modulusHash: pi[1],
-    redcHash: pi[2],
-    domain,
+    revealDomain: BigInt(pi[1]) === 1n,
+    minTimestamp: n(pi[2]),
+    registryRoot: pi[3],
+    domain: String.fromCharCode(...pi.slice(4, 4 + len).map(n)),
     nullifier: toHex(pi[expected - 1]),
   };
 }

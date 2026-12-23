@@ -1,0 +1,26 @@
+{
+  "university": {
+    "root": "0x2c6cead5966318430a1743ed70e571cab665a51fe6e029d963862c16d68989c0",
+    "organizations": 25,
+    "keys": 34,
+    "updated": "2026-12-23"
+  },
+  "company": {
+    "root": "0x27daae204d3c03c8f95ddb9f911ad45bbbc3bc69e47405e41bae164b464a0c42",
+    "organizations": 11,
+    "keys": 21,
+    "updated": "2026-12-23"
+  },
+  "public": {
+    "root": "0x2d7db3708cc1f4f5b020297e6c02e294b5337e28f399920414509a250ba10cae",
+    "organizations": 0,
+    "keys": 0,
+    "updated": "2026-12-23"
+  },
+  "hospital": {
+    "root": "0x24055866e64626ec868b84766ba209dddc332fa5ec3ab663a4621e1d39b07289",
+    "organizations": 3,
+    "keys": 3,
+    "updated": "2026-12-23"
+  }
+}

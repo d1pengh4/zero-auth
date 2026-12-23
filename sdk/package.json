@@ -3,20 +3,22 @@
   "version": "0.1.0",
   "main": "dist/src/index.js",
   "scripts": {
-    "build": "tsc && cp circuit/*.vk dist/circuit/",
+    "build": "tsc",
     "test": "tsx --test test/*.test.ts",
     "fixture": "tsx scripts/make-fixture.ts",
     "registry": "tsx scripts/build-registry.ts",
     "vk": "tsx scripts/build-vk.ts",
-    "circuit": "cd ../circuits && nargo compile --workspace && cp target/zero_student_*.json ../sdk/circuit/ && cd ../sdk && npm run vk"
+    "circuit": "cd ../circuits && nargo compile --workspace && cp target/zero_email_*.json ../sdk/circuit/ && cd ../sdk && npm run vk"
   },
   "license": "MIT",
   "description": "Prove you are a Korean university student without revealing who you are",
   "dependencies": {
     "@aztec/bb.js": "^0.84.0",
+    "@noble/hashes": "^2.5.1",
     "@noir-lang/noir_js": "^1.0.0-beta.5",
     "@types/node-forge": "^1.3.14",
     "@zk-email/zkemail-nr": "^2.0.0",
+    "circomlibjs": "^0.1.7",
     "mailauth": "^8.2.3",
     "node-forge": "^1.4.5"
   },

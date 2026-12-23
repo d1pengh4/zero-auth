@@ -1,7 +1,7 @@
-export { proveStudent, verifyStudent, decodePublicInputs, destroy } from "./proof.js";
-export type { StudentProof, VerifiedStudent } from "./proof.js";
-export { prepareStudentInputs } from "./inputs.js";
-export type { Resolver } from "./inputs.js";
-export { hashDkimKey, findUniversity } from "./registry.js";
-export type { Registry, University, RegistryKey } from "./registry.js";
+export { prove, verify, decodePublicInputs, destroy } from "./proof.js";
+export type { ZeroProof, VerifyOptions, VerifiedClaim } from "./proof.js";
+export { prepareEmailInputs } from "./inputs.js";
+export type { Resolver, KeyBits, PrepareOptions } from "./inputs.js";
+export { hashDkimKey, buildSet, membership, leafHash, domainLimbs, REGISTRY_DEPTH } from "./registry.js";
+export type { Registry, Organization, RegistryKey, RegistrySet, Category } from "./registry.js";
 export { scopeToField } from "./scope.js";

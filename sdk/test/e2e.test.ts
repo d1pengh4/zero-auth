@@ -1,7 +1,12 @@
-import { test, after } from "node:test";
+import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { proveStudent, verifyStudent, destroy, type Registry, type Resolver, type StudentProof } from "../src/index.js";
+import { Noir } from "@noir-lang/noir_js";
+import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
+import {
+  prove, verify, destroy, buildSet, prepareEmailInputs,
+  type Registry, type RegistrySet, type Resolver, type ZeroProof,
+} from "../src/index.js";
 
 const fx = (f: string) => readFileSync(new URL(`../../fixtures/${f}`, import.meta.url), "utf8");
 const dns: Record<string, string> = JSON.parse(fx("test-dns.json"));
@@ -10,83 +15,125 @@ const resolver: Resolver = async (name) => {
   return [[dns[name]]];
 };
 const registry: Registry = JSON.parse(fx("test-registry.json"));
+const NOW = Math.floor(Date.parse("2026-12-23T10:00:00+09:00") / 1000);
 const SCOPE = "campus-market.kr";
 
+let universities: RegistrySet;
+let companies: RegistrySet;
+let proof: ZeroProof;
+const nullifierOf = async (p: ZeroProof, accept = [universities]) =>
+  (await verify(p, { scope: SCOPE, accept, now: NOW })).nullifier;
+
+before(async () => {
+  universities = await buildSet(registry, "university");
+  companies = await buildSet(registry, "company");
+});
 after(destroy);
 
-let proof: StudentProof;
-
-test("proves and verifies a student without revealing the address", async () => {
-  proof = await proveStudent(fx("student.eml"), { scope: SCOPE, resolver });
+test("university member, domain disclosed: no address leaves the device", async () => {
+  proof = await prove(fx("student.eml"), { scope: SCOPE, set: universities, resolver });
   assert.ok(!JSON.stringify(proof).includes("gildong"), "proof must not contain the email address");
 
-  const r = await verifyStudent(proof, { scope: SCOPE, registry });
+  const r = await verify(proof, { scope: SCOPE, accept: [universities], registry, now: NOW });
   assert.equal(r.valid, true, r.reason);
+  assert.equal(r.category, "university");
   assert.equal(r.domain, "test.ac.kr");
-  assert.equal(r.university, "테스트대학교");
+  assert.equal(r.organization, "테스트대학교");
   assert.equal(r.keyBits, 2048);
   assert.match(r.nullifier!, /^0x[0-9a-f]{64}$/);
 });
 
-test("same student, different email and casing -> same nullifier (no duplicate accounts)", async () => {
-  const p2 = await proveStudent(fx("student-upper.eml"), { scope: SCOPE, resolver });
-  const [a, b] = await Promise.all([verifyStudent(proof, { scope: SCOPE, registry }), verifyStudent(p2, { scope: SCOPE, registry })]);
-  assert.equal(b.valid, true, b.reason);
-  assert.equal(a.nullifier, b.nullifier);
+test("same person, different email and casing -> same nullifier (no duplicate accounts)", async () => {
+  const p = await prove(fx("student-upper.eml"), { scope: SCOPE, set: universities, resolver });
+  assert.equal(await nullifierOf(p), await nullifierOf(proof));
 });
 
-test("different student -> different nullifier", async () => {
-  const p3 = await proveStudent(fx("other-student.eml"), { scope: SCOPE, resolver });
-  const r = await verifyStudent(p3, { scope: SCOPE, registry });
-  const a = await verifyStudent(proof, { scope: SCOPE, registry });
-  assert.equal(r.valid, true, r.reason);
-  assert.notEqual(r.nullifier, a.nullifier);
+test("different person -> different nullifier", async () => {
+  const p = await prove(fx("other-student.eml"), { scope: SCOPE, set: universities, resolver });
+  const n = await nullifierOf(p);
+  assert.ok(n);
+  assert.notEqual(n, await nullifierOf(proof));
 });
 
-test("different service -> unlinkable nullifier, and proof cannot be replayed across services", async () => {
-  const other = await proveStudent(fx("student.eml"), { scope: "another-service.kr", resolver });
-  const r = await verifyStudent(other, { scope: "another-service.kr", registry });
-  const a = await verifyStudent(proof, { scope: SCOPE, registry });
+test("different service -> unlinkable nullifier; proofs cannot be replayed across services", async () => {
+  const other = await prove(fx("student.eml"), { scope: "another-service.kr", set: universities, resolver });
+  const r = await verify(other, { scope: "another-service.kr", accept: [universities] });
   assert.equal(r.valid, true, r.reason);
-  assert.notEqual(r.nullifier, a.nullifier);
+  assert.notEqual(r.nullifier, await nullifierOf(proof));
 
-  const replay = await verifyStudent(proof, { scope: "another-service.kr", registry });
+  const replay = await verify(proof, { scope: "another-service.kr", accept: [universities] });
   assert.equal(replay.valid, false);
   assert.match(replay.reason!, /scope/);
 });
 
-test("rejects keys that are not in the university registry", async () => {
-  const r = await verifyStudent(proof, { scope: SCOPE, registry: [] });
-  assert.equal(r.valid, false);
-  assert.match(r.reason!, /not registered/);
+test("hidden organization: proves only 'member of a Korean university'", async () => {
+  const anon = await prove(fx("student.eml"), { scope: SCOPE, set: universities, revealDomain: false, resolver });
+  assert.ok(!JSON.stringify(anon.publicInputs).includes(Buffer.from("test").toString("hex")));
+
+  const r = await verify(anon, { scope: SCOPE, accept: [universities], registry });
+  assert.equal(r.valid, true, r.reason);
+  assert.equal(r.category, "university");
+  assert.equal(r.domain, undefined);
+  assert.equal(r.organization, undefined);
+  // still one account per person, whether or not the organization is disclosed
+  assert.equal(r.nullifier, await nullifierOf(proof));
+
+  const strict = await verify(anon, { scope: SCOPE, accept: [universities], requireDomain: true });
+  assert.equal(strict.valid, false);
 });
 
-test("rejects tampered public inputs (claiming another university)", async () => {
-  const forged = structuredClone(proof);
-  // rewrite domain "test.ac.kr" -> "best.ac.kr" and register the real key under the fake domain
-  forged.publicInputs[3] = "0x" + "b".charCodeAt(0).toString(16).padStart(64, "0");
-  const fakeRegistry: Registry = [{ ...registry[0], domain: "best.ac.kr", name: "가짜대학교" }];
-  const r = await verifyStudent(forged, { scope: SCOPE, registry: fakeRegistry });
-  assert.equal(r.valid, false);
-  assert.equal(r.reason, "Invalid proof");
+test("beyond universities: company employee proves membership of the company set", async () => {
+  const p = await prove(fx("employee.eml"), { scope: SCOPE, set: companies, resolver });
+  const r = await verify(p, { scope: SCOPE, accept: [companies], registry });
+  assert.equal(r.valid, true, r.reason);
+  assert.equal(r.category, "company");
+  assert.equal(r.organization, "테스트전자");
+
+  // a university-only service rejects it, and a multi-set service tells which set matched
+  assert.equal((await verify(p, { scope: SCOPE, accept: [universities] })).valid, false);
+  assert.equal((await verify(p, { scope: SCOPE, accept: [universities, companies] })).category, "company");
+
+  // a company key cannot be passed off as a university member
+  await assert.rejects(prove(fx("employee.eml"), { scope: SCOPE, set: universities, resolver }), /not in the "university" registry/);
+});
+
+test("freshness: proves the account sent mail recently (filters stale / alumni accounts)", async () => {
+  const minTimestamp = NOW - 30 * 86400;
+  const fresh = await prove(fx("student.eml"), { scope: SCOPE, set: universities, minTimestamp, resolver });
+  const r = await verify(fresh, { scope: SCOPE, accept: [universities], maxAgeDays: 90, now: NOW });
+  assert.equal(r.valid, true, r.reason);
+  assert.equal(r.freshSince, minTimestamp);
+
+  // a proof without a freshness claim does not satisfy a freshness policy
+  const stale = await verify(proof, { scope: SCOPE, accept: [universities], maxAgeDays: 90, now: NOW });
+  assert.equal(stale.valid, false);
+
+  // a two-year-old email cannot claim to be recent: the SDK refuses, and so does the circuit
+  await assert.rejects(prove(fx("student-old.eml"), { scope: SCOPE, set: universities, minTimestamp, resolver }), /too old/);
+  const { inputs } = await prepareEmailInputs(fx("student-old.eml"), { scope: SCOPE, set: universities, resolver });
+  inputs.min_timestamp = String(minTimestamp);
+  await assert.rejects(new Noir(c2048 as any).execute(inputs as any));
+});
+
+test("1024-bit DKIM keys (most Korean universities) -> same person, same nullifier", async () => {
+  const p = await prove(fx("student-1024.eml"), { scope: SCOPE, set: universities, resolver });
+  assert.equal(p.keyBits, 1024);
+  assert.equal(await nullifierOf(p), await nullifierOf(proof));
+  assert.equal((await verify(p, { scope: SCOPE, accept: [universities], minKeyBits: 2048 })).valid, false);
+  assert.equal((await verify({ ...p, keyBits: 2048 }, { scope: SCOPE, accept: [universities] })).valid, false);
+});
+
+test("rejects tampered public inputs: disclosed domain or registry root", async () => {
+  const forgedDomain = structuredClone(proof);
+  forgedDomain.publicInputs[4] = "0x" + "b".charCodeAt(0).toString(16).padStart(64, "0"); // test.ac.kr -> best.ac.kr
+  assert.equal((await verify(forgedDomain, { scope: SCOPE, accept: [universities] })).reason, "Invalid proof");
+
+  const forgedRoot = structuredClone(proof);
+  forgedRoot.publicInputs[3] = companies.root;
+  assert.equal((await verify(forgedRoot, { scope: SCOPE, accept: [companies] })).reason, "Invalid proof");
 });
 
 test("rejects an email whose content was modified after signing", async () => {
   const tampered = fx("student.eml").replace("gildong@test.ac.kr", "imposter@test.ac.kr");
-  await assert.rejects(proveStudent(tampered, { scope: SCOPE, resolver }), /DKIM verification failed/);
-});
-
-test("1024-bit DKIM keys (most Korean universities) -> same student, same nullifier", async () => {
-  const p = await proveStudent(fx("student-1024.eml"), { scope: SCOPE, resolver });
-  assert.equal(p.keyBits, 1024);
-  const [r, a] = await Promise.all([verifyStudent(p, { scope: SCOPE, registry }), verifyStudent(proof, { scope: SCOPE, registry })]);
-  assert.equal(r.valid, true, r.reason);
-  assert.equal(r.nullifier, a.nullifier);
-
-  const strict = await verifyStudent(p, { scope: SCOPE, registry, minKeyBits: 2048 });
-  assert.equal(strict.valid, false);
-
-  // lying about the key size must not pass: registry entry is bound to the circuit size
-  const lied = await verifyStudent({ ...p, keyBits: 2048 }, { scope: SCOPE, registry });
-  assert.equal(lied.valid, false);
+  await assert.rejects(prove(tampered, { scope: SCOPE, set: universities, resolver }), /DKIM verification failed/);
 });

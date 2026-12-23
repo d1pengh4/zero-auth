@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256 } from "@noble/hashes/sha2.js";
 
 /**
  * Map a service identifier (e.g. "campus-market.kr") to a field element.
@@ -6,6 +6,6 @@ import { createHash } from "node:crypto";
  */
 export function scopeToField(scope: string): string {
   if (!scope) throw new Error("scope is required");
-  const digest = createHash("sha256").update(`zero:scope:${scope}`).digest();
-  return "0x" + digest.subarray(0, 31).toString("hex");
+  const digest = sha256(new TextEncoder().encode(`zero:scope:${scope}`));
+  return "0x" + Array.from(digest.subarray(0, 31), (b) => b.toString(16).padStart(2, "0")).join("");
 }

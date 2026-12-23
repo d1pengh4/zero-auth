@@ -2,6 +2,7 @@
   {
     "domain": "snu.ac.kr",
     "name": "서울대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -22,11 +23,13 @@
   {
     "domain": "kaist.ac.kr",
     "name": "KAIST",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "postech.ac.kr",
     "name": "POSTECH",
+    "category": "university",
     "keys": [
       {
         "selector": "selector1",
@@ -47,6 +50,7 @@
   {
     "domain": "yonsei.ac.kr",
     "name": "연세대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -67,6 +71,7 @@
   {
     "domain": "korea.ac.kr",
     "name": "고려대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -87,6 +92,7 @@
   {
     "domain": "skku.edu",
     "name": "성균관대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -107,16 +113,19 @@
   {
     "domain": "hanyang.ac.kr",
     "name": "한양대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "sogang.ac.kr",
     "name": "서강대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "cau.ac.kr",
     "name": "중앙대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "selector1",
@@ -137,6 +146,7 @@
   {
     "domain": "khu.ac.kr",
     "name": "경희대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -150,6 +160,7 @@
   {
     "domain": "hufs.ac.kr",
     "name": "한국외국어대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -163,6 +174,7 @@
   {
     "domain": "ewha.ac.kr",
     "name": "이화여자대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "default",
@@ -176,16 +188,19 @@
   {
     "domain": "ewhain.net",
     "name": "이화여자대학교(학생)",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "uos.ac.kr",
     "name": "서울시립대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "konkuk.ac.kr",
     "name": "건국대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "selector2",
@@ -206,6 +221,7 @@
   {
     "domain": "dongguk.edu",
     "name": "동국대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "default",
@@ -219,6 +235,7 @@
   {
     "domain": "hongik.ac.kr",
     "name": "홍익대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -232,6 +249,7 @@
   {
     "domain": "kookmin.ac.kr",
     "name": "국민대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -252,6 +270,7 @@
   {
     "domain": "ajou.ac.kr",
     "name": "아주대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -265,16 +284,19 @@
   {
     "domain": "inha.edu",
     "name": "인하대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "inha.ac.kr",
     "name": "인하대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "pusan.ac.kr",
     "name": "부산대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -295,6 +317,7 @@
   {
     "domain": "knu.ac.kr",
     "name": "경북대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "dkim1",
@@ -308,6 +331,7 @@
   {
     "domain": "jnu.ac.kr",
     "name": "전남대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "selector1",
@@ -321,6 +345,7 @@
   {
     "domain": "cnu.ac.kr",
     "name": "충남대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "mail",
@@ -334,6 +359,7 @@
   {
     "domain": "unist.ac.kr",
     "name": "UNIST",
+    "category": "university",
     "keys": [
       {
         "selector": "selector1",
@@ -347,26 +373,31 @@
   {
     "domain": "gist.ac.kr",
     "name": "GIST",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "dgist.ac.kr",
     "name": "DGIST",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "sookmyung.ac.kr",
     "name": "숙명여자대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "soongsil.ac.kr",
     "name": "숭실대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "seoultech.ac.kr",
     "name": "서울과학기술대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "dkim1",
@@ -380,6 +411,7 @@
   {
     "domain": "inu.ac.kr",
     "name": "인천대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "google",
@@ -393,16 +425,19 @@
   {
     "domain": "gachon.ac.kr",
     "name": "가천대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "sejong.ac.kr",
     "name": "세종대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "kw.ac.kr",
     "name": "광운대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "default",
@@ -416,11 +451,13 @@
   {
     "domain": "dankook.ac.kr",
     "name": "단국대학교",
+    "category": "university",
     "keys": []
   },
   {
     "domain": "jbnu.ac.kr",
     "name": "전북대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "dkim1",
@@ -434,6 +471,7 @@
   {
     "domain": "chungbuk.ac.kr",
     "name": "충북대학교",
+    "category": "university",
     "keys": [
       {
         "selector": "dkim1",
@@ -447,21 +485,8 @@
   {
     "domain": "kangwon.ac.kr",
     "name": "강원대학교",
+    "category": "university",
     "keys": [
-      {
-        "selector": "s1",
-        "bits": 2048,
-        "modulusHash": "0x009f388b75dde0442799d5d9c87f51473082b2fde6f937e1228eb29317b09b0e",
-        "redcHash": "0x18fa6558596817705ec209049bb92e4df526330e9951e9c9c18dfddcecf6f212",
-        "seen": "2026-12-23"
-      },
-      {
-        "selector": "s2",
-        "bits": 2048,
-        "modulusHash": "0x0febb8635bc0c7f877a20df35f2affa370df0cfb3ff5348f57851291bea4d9bd",
-        "redcHash": "0x1ec7f6669b57c4c871f0dfc4be2a3898ec617793511fc004507f6cc3f395e0d0",
-        "seen": "2026-12-23"
-      },
       {
         "selector": "dkim1",
         "bits": 1024,
@@ -474,6 +499,411 @@
   {
     "domain": "mju.ac.kr",
     "name": "명지대학교",
+    "category": "university",
+    "keys": []
+  },
+  {
+    "domain": "samsung.com",
+    "name": "삼성전자",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "sk.com",
+    "name": "SK",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "skhynix.com",
+    "name": "SK하이닉스",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "lge.com",
+    "name": "LG전자",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "lgcns.com",
+    "name": "LG CNS",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x0ac57b7c323252883a0bf3ccbdce73fe16fa35495c411c6ee32916c4cfcf7829",
+        "redcHash": "0x21fe472d4dd55ed922c930b79659d3582b90b327a8f7f66a4325eb4dfdc684b6",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector2",
+        "bits": 2048,
+        "modulusHash": "0x059d6df620cff069f937aef717bacd2bd7b5a3832e8b5f1cdd2df753eff4e2ad",
+        "redcHash": "0x1593befe699c3ffd13b79459db9ac35b74c359f444664f2395368f8fc77769f6",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "hyundai.com",
+    "name": "현대자동차",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "kia.com",
+    "name": "기아",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "navercorp.com",
+    "name": "네이버",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "kakaocorp.com",
+    "name": "카카오",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "coupang.com",
+    "name": "쿠팡",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x24b3a579c8d664a114237d606a15bf1e4a8312ee3b5b5836269664c2585d89e4",
+        "redcHash": "0x14bbf096338d6cfe52405ef019df9f3f3c0e770d7e8a47b9b85d9e284790150b",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x14d3a821366644dfe4ddf87793f0b9567da912e2061f620595062d4604272182",
+        "redcHash": "0x2de3804d017459424e61033b9754888b0646b18fc543b0ceea282e6deac5663e",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "toss.im",
+    "name": "토스",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x1bcfdaa218da0b32bb01c3191cd51bb3c7475ecea445e2d5b017907fe50f0008",
+        "redcHash": "0x0e956462ae15ecf97c3e395e35443727d923b6d3769df3c8168d4ad3a5f152f6",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "s1",
+        "bits": 2048,
+        "modulusHash": "0x0a34eac5ef077f9f492b879f20483f72e8754f22638f17cb11a641d8e7230837",
+        "redcHash": "0x12e5ae23dd0cfa4ba29ab22d49ea46aae8bba3896dc884c0fd8a7b3f9b9c3923",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "s2",
+        "bits": 1024,
+        "modulusHash": "0x26ecc152c84d05b338e3a3db6af367a8c614ff50b519b0cca45382877d36d040",
+        "redcHash": "0x1ea07716a694aa6d2721c9ea0c1c626e40b079c2a35d3abfa8f43553b13841c9",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "woowahan.com",
+    "name": "우아한형제들",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 2048,
+        "modulusHash": "0x180d366c7844722135d1ec346ec42dab793f5a9a226b88c49226fef61f1d6ac1",
+        "redcHash": "0x209f56b73e9018b0241c4b5d23b769f62bac186a219c93a14c915f3abf505d22",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "krafton.com",
+    "name": "크래프톤",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x21657739abe7ac96f6126ec472aab8bfe470e04f05a3125fecd8295a6bd86cc0",
+        "redcHash": "0x1f5506a56491cf2c552ce432eb77bc2da52e256bd66055428c91d4ec98e43dd8",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "nexon.co.kr",
+    "name": "넥슨",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "ncsoft.com",
+    "name": "엔씨소프트",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 2048,
+        "modulusHash": "0x25fb75b32132b58e761ea02e176f776ad5b063f97d68b4b264affc563ef3a5dc",
+        "redcHash": "0x017c0475e1404055a576ad411d67f8813d20077ee62d9bffe8daf7cf71d6819f",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x21c595f62dd61471624dd81e65668633dd47a5cd6574084af42ce7e8b1096e2c",
+        "redcHash": "0x24fa8b531ed24422e613952a33220e3632260abecb9703610c4e479a632ef00a",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "k1",
+        "bits": 1024,
+        "modulusHash": "0x0dc3b56f77f5f8e5704fa1b94141d060427521ed85aac674b15c48b64ba596b4",
+        "redcHash": "0x1cc49438628de9661a7a037a79904f050277596650f6e8fa6cba5fa8a2701509",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "kt.com",
+    "name": "KT",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 2048,
+        "modulusHash": "0x1aa8f41eacbde11939c3c463c3cd95d6d3fdbcf9a9f0acd4a83d2e0cf35dfd90",
+        "redcHash": "0x25026b1b265e0cbacc8464cf8b3a089351dd5fc5c26f3b5194713bfd2a28396c",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector2",
+        "bits": 2048,
+        "modulusHash": "0x0ce5e7731f97cf81e2d0d746baf873ddd3f589a3bf7b74d0d32efac6ed9857c3",
+        "redcHash": "0x2f61d7763610404e2ce1327c1ffbe0818394ba228a6c6a952fbd4cdbe26e27c3",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "lguplus.co.kr",
+    "name": "LG유플러스",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "posco.com",
+    "name": "포스코",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x0b3f2c09601323927c047c55c40b9ff7328bc1d00e7134eb855450b33d1785d9",
+        "redcHash": "0x0b80243840a1e07b6830c235c42afe237cb761b378f77c1813937c171d3d49f1",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "hanwha.com",
+    "name": "한화",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x0ef9fb431fc58f9d6fe138b7f3b7d94209606d3653d461e5aa07869eee6c8d9a",
+        "redcHash": "0x0d2eadcb41953efbd2174cb20ec3c8d978650d7784f2729d875e81ce6cd764fe",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector2",
+        "bits": 1024,
+        "modulusHash": "0x12562c80e96442f182d44266ad211b50e7f2bba1e1cbf25cba49bf9f44a98e4b",
+        "redcHash": "0x203487804a6b7c488e0f9d0158be7172863375b0d1492fd7c917bff4349c321e",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "lotte.net",
+    "name": "롯데",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "cj.net",
+    "name": "CJ",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x113e07003602b83ee83e32e3037c75ca6d7d22e7c5a88663f3902abe54a5c78b",
+        "redcHash": "0x085259c966f15da2f4a348370c50591c165e2b86f70a9575a52a2abcfb7264b5",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector2",
+        "bits": 1024,
+        "modulusHash": "0x04a1710223bc77d3e2c14174536e7c91e226a4dea873af1225d5453f177acec6",
+        "redcHash": "0x07a1c5018820fe97485a147f0550e6f70cbe73a2098127509b78146e7a18ff4d",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "mail",
+        "bits": 1024,
+        "modulusHash": "0x2dd12956708ad60f9ee2267f62d04ac67dbafe164f5f86c37601c89ec5acf252",
+        "redcHash": "0x0c361a473d93ddc679e98cef73c6368e7693e63cf6c21c7462e2e3d2842c1b73",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "kbfg.com",
+    "name": "KB금융",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "shinhan.com",
+    "name": "신한",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "daangn.com",
+    "name": "당근",
+    "category": "company",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 2048,
+        "modulusHash": "0x0c66f12d598c9b5822688a32e7b2d5868be0975d0174a89cf3a47846cb93f1ca",
+        "redcHash": "0x288e8aae9565e0e7a41db32ab61d79d0291a0e612557c1b7eff29a1dc79b2988",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "line.me",
+    "name": "라인",
+    "category": "company",
+    "keys": []
+  },
+  {
+    "domain": "korea.kr",
+    "name": "정부 공무원 공용메일",
+    "category": "public",
+    "keys": []
+  },
+  {
+    "domain": "kepco.co.kr",
+    "name": "한국전력공사",
+    "category": "public",
+    "keys": []
+  },
+  {
+    "domain": "lh.or.kr",
+    "name": "한국토지주택공사",
+    "category": "public",
+    "keys": []
+  },
+  {
+    "domain": "nhis.or.kr",
+    "name": "국민건강보험공단",
+    "category": "public",
+    "keys": []
+  },
+  {
+    "domain": "bok.or.kr",
+    "name": "한국은행",
+    "category": "public",
+    "keys": []
+  },
+  {
+    "domain": "kisa.or.kr",
+    "name": "한국인터넷진흥원",
+    "category": "public",
+    "keys": []
+  },
+  {
+    "domain": "kosaf.go.kr",
+    "name": "한국장학재단",
+    "category": "public",
+    "keys": []
+  },
+  {
+    "domain": "snuh.org",
+    "name": "서울대학교병원",
+    "category": "hospital",
+    "keys": [
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x13e6c4ed8866d6a611f41bfe5eab7f8a8e7300f6e91162e33483540de7dcd981",
+        "redcHash": "0x066899f796b6660104ed1aec6c6306e95d4f089bcdf628577c91e52dd7aba634",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "amc.seoul.kr",
+    "name": "서울아산병원",
+    "category": "hospital",
+    "keys": [
+      {
+        "selector": "default",
+        "bits": 1024,
+        "modulusHash": "0x1bca67a65fa68eef775cd7a7d03e8d791419555a849a9f0c97d7986dce408ce2",
+        "redcHash": "0x27a49c3fa2e9a52f5469a78b59f2d6c6cb60061416802591df646c50f8ff1a7a",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "yuhs.ac",
+    "name": "연세의료원",
+    "category": "hospital",
+    "keys": []
+  },
+  {
+    "domain": "kumc.or.kr",
+    "name": "고려대의료원",
+    "category": "hospital",
+    "keys": [
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x00462bf0a4a123585dfda9f9102c3371adcf1b016208435d0bec89e3d98729d8",
+        "redcHash": "0x012049b084618bb4bd34cd6ee501520241f3e50b6ae52f3e76b0d54bc4737f52",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "cmcnu.or.kr",
+    "name": "가톨릭중앙의료원",
+    "category": "hospital",
     "keys": []
   }
 ]

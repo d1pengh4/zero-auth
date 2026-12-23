@@ -1,5 +1,5 @@
 [package]
-name = "zero_student_1024"
+name = "zero_email_1024"
 type = "bin"
 authors = ["ZERO"]
 compiler_version = ">=1.0.0"

@@ -1,13 +1,14 @@
-/** Precompute verification keys so servers verify in milliseconds instead of rebuilding them per proof. */
+/** Precompute verification keys (embedded in the SDK) so servers verify in milliseconds. */
 import { writeFileSync } from "node:fs";
 import { UltraHonkBackend } from "@aztec/bb.js";
-import c1024 from "../circuit/zero_student_1024.json" with { type: "json" };
-import c2048 from "../circuit/zero_student_2048.json" with { type: "json" };
+import c1024 from "../circuit/zero_email_1024.json" with { type: "json" };
+import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
 
+const out: Record<string, string> = {};
 for (const [bits, circuit] of [[1024, c1024], [2048, c2048]] as const) {
   const backend = new UltraHonkBackend(circuit.bytecode, { threads: 4 });
-  const vk = await backend.getVerificationKey();
-  writeFileSync(new URL(`../circuit/zero_student_${bits}.vk`, import.meta.url), vk);
+  out[bits] = Buffer.from(await backend.getVerificationKey()).toString("base64");
   await backend.destroy();
-  console.log(`${bits}: vk ${vk.length} bytes`);
 }
+writeFileSync(new URL("../circuit/vks.json", import.meta.url), JSON.stringify(out, null, 2) + "\n");
+console.log("vks.json written");
