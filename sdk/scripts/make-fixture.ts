@@ -28,9 +28,12 @@ const orgs = {
 } as const;
 type Org = (typeof orgs)[keyof typeof orgs];
 
-async function signed(org: Org, from: string, subject: string, signTime = new Date(NOW), to = "verify@zero.id") {
+async function signed(
+  org: Org, from: string, subject: string, signTime = new Date(NOW), to = "verify@zero.id",
+  canonicalization = "relaxed/relaxed", fromLine = `From: Hong Gildong <${from}>`,
+) {
   const message = [
-    `From: Hong Gildong <${from}>`,
+    fromLine,
     `To: ${to}`,
     `Subject: ${subject}`,
     `Date: ${signTime.toUTCString()}`,
@@ -42,7 +45,7 @@ async function signed(org: Org, from: string, subject: string, signTime = new Da
     ``,
   ].join("\r\n");
   const res = await dkimSign(message, {
-    canonicalization: "relaxed/relaxed",
+    canonicalization,
     signTime,
     signatureData: [{ signingDomain: org.domain, selector: org.selector, privateKey: org.key.priv, algorithm: "rsa-sha256" }],
   });
@@ -63,6 +66,9 @@ await w("student-tsubject.eml", signed(orgs.uni, "gildong@test.ac.kr", "hi; t=99
 // a reply-all style mail whose signed header exceeds the standard circuit (needs the large one)
 const many = Array.from({ length: 24 }, (_, i) => `colleague${i}@test.ac.kr`).join(", ");
 await w("student-long.eml", signed(orgs.uni1024, "gildong@test.ac.kr", "Re: [PATCH v3] long thread", new Date(NOW), many));
+// simple/simple canonicalization (Korean SpamSniper gateways) with a folded From header
+await w("student-simple.eml", signed(orgs.uni, "gildong@test.ac.kr", "simple canon", new Date(NOW), "verify@zero.id", "simple/simple",
+  "From: Hong Gildong\r\n <gildong@test.ac.kr>"));
 await w("employee.eml", signed(orgs.corp, "younghee@testcorp.co.kr", "work mail"));
 
 const registry: Registry = [];

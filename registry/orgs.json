@@ -17,7 +17,19 @@
         "keyHash": "0x0b782ebfa3bc5c08d5763ba57410b37073dba77c6b2aefdfc307b2997756817e",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "dooray",
+        "bits": 2048,
+        "keyHash": "0x239b8fd16978a47945d329afa411ac2fa30442d0daa243a31cb14147e95bef97",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "smtp",
+      "dooray"
     ]
   },
   {
@@ -56,6 +68,10 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1",
+      "selector2"
     ]
   },
   {
@@ -77,6 +93,10 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "dkim1"
     ]
   },
   {
@@ -97,7 +117,19 @@
         "keyHash": "0x213e37578fb8bad6507c5aed6e475cc1a5bde05f4197aec5fb159359086a0074",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "naverworks",
+        "bits": 1024,
+        "keyHash": "0x253578404a27a7dc9c1e8f9c01d63467932649a22a05fe8c54f526be271bd3ec",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "mail",
+      "naverworks"
     ]
   },
   {
@@ -118,7 +150,19 @@
         "keyHash": "0x1dd6d4e13258deb402ac80370a28a63c9eb1efbf03146dae1977dcb849640d53",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "naverworks",
+        "bits": 2048,
+        "keyHash": "0x03a5874f58241d60ce23b93f1016c6f64ddd857e0e1d13baf0226e05f82160f9",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "naverworks",
+      "google",
+      "smtp"
     ]
   },
   {
@@ -174,6 +218,10 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1",
+      "selector2"
     ]
   },
   {
@@ -188,6 +236,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google"
     ]
   },
   {
@@ -202,6 +253,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google"
     ]
   },
   {
@@ -216,6 +270,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "default"
     ]
   },
   {
@@ -228,7 +285,18 @@
     "domain": "uos.ac.kr",
     "name": "서울시립대학교",
     "category": "university",
-    "keys": []
+    "keys": [
+      {
+        "selector": "spamsniper-2026",
+        "bits": 1024,
+        "keyHash": "0x1055144ef4cff62a52aee0e95ce3f6e5f0ee7a331656c2747ccc965a384492f4",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "spamsniper-2026"
+    ]
   },
   {
     "domain": "konkuk.ac.kr",
@@ -249,6 +317,10 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector2",
+      "mail"
     ]
   },
   {
@@ -263,6 +335,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "default"
     ]
   },
   {
@@ -277,6 +352,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google"
     ]
   },
   {
@@ -297,7 +375,19 @@
         "keyHash": "0x2c638cf56084b55454ca8db0d03342fb1c267b84277e7fc26e5bff6fd5319726",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "spam",
+        "bits": 1024,
+        "keyHash": "0x2ac06c132e0ee2adc471041ea4b38090e78d823b2ca27adee948db43237d61b9",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "default",
+      "spam"
     ]
   },
   {
@@ -312,6 +402,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google"
     ]
   },
   {
@@ -345,6 +438,10 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "dkim1"
     ]
   },
   {
@@ -359,6 +456,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "dkim1"
     ]
   },
   {
@@ -373,6 +473,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1"
     ]
   },
   {
@@ -387,6 +490,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "mail"
     ]
   },
   {
@@ -401,6 +507,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1"
     ]
   },
   {
@@ -439,6 +548,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "dkim1"
     ]
   },
   {
@@ -453,6 +565,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google"
     ]
   },
   {
@@ -465,7 +580,18 @@
     "domain": "sejong.ac.kr",
     "name": "세종대학교",
     "category": "university",
-    "keys": []
+    "keys": [
+      {
+        "selector": "sniper",
+        "bits": 1024,
+        "keyHash": "0x134e011096ef7d660f132a564181eb908b2bdf045f66c91336eba8e609ac7a73",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "sniper"
+    ]
   },
   {
     "domain": "kw.ac.kr",
@@ -479,6 +605,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "default"
     ]
   },
   {
@@ -499,6 +628,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "dkim1"
     ]
   },
   {
@@ -513,6 +645,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "dkim1"
     ]
   },
   {
@@ -527,6 +662,11 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "dkim1",
+      "s1",
+      "s2"
     ]
   },
   {
@@ -565,10 +705,18 @@
         "keyHash": "0x057a749b575d2abc6953ab3f3860967c423ae5193042c341ad19ef3d8febc6ed",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "skhy2",
+        "bits": 2048,
+        "keyHash": "0x0b1f78741eb2ca282f68d8236e8dad876bf1b09da331e09de48392e46004f7cb",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
       }
     ],
     "selectors": [
-      "skhy1"
+      "skhy1",
+      "skhy2"
     ]
   },
   {
@@ -609,6 +757,10 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1",
+      "selector2"
     ]
   },
   {
@@ -666,7 +818,21 @@
         "keyHash": "0x2a63aff79a27f53c1ea0bf82e6c73a483807201c23fe03fb3aef8de50839432b",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "mx",
+        "bits": 1024,
+        "keyHash": "0x10fc87dfb586f5ed2446619892f44575cdc900385ac7e3902c447b8d90337b04",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "selector1",
+      "k2",
+      "k3",
+      "mx"
     ]
   },
   {
@@ -695,6 +861,11 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "s1",
+      "s2"
     ]
   },
   {
@@ -709,6 +880,11 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "s1",
+      "s2"
     ]
   },
   {
@@ -723,6 +899,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1"
     ]
   },
   {
@@ -761,6 +940,11 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google",
+      "selector1",
+      "k1"
     ]
   },
   {
@@ -782,6 +966,12 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1",
+      "selector2",
+      "s1",
+      "s2"
     ]
   },
   {
@@ -802,6 +992,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1"
     ]
   },
   {
@@ -823,6 +1016,12 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1",
+      "selector2",
+      "s1",
+      "s2"
     ]
   },
   {
@@ -861,6 +1060,13 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "selector1",
+      "selector2",
+      "mail",
+      "s1",
+      "s2"
     ]
   },
   {
@@ -890,6 +1096,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "google"
     ]
   },
   {
@@ -963,6 +1172,11 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "dkim1",
+      "s1",
+      "s2"
     ]
   },
   {
@@ -976,7 +1190,18 @@
         "keyHash": "0x13fb547ed82a5baffcb0561a2947177fb0130ea99f1728cd86ac774ad1a74781",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "naverworks",
+        "bits": 1024,
+        "keyHash": "0x2a92ed17741dfcbf989a929337f817d64b96db842f758245ff40c9504658a822",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "default",
+      "naverworks"
     ]
   },
   {
@@ -997,6 +1222,9 @@
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
+    ],
+    "selectors": [
+      "dkim1"
     ]
   },
   {

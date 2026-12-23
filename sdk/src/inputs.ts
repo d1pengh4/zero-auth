@@ -1,15 +1,19 @@
 import { DkimVerifier } from "@zk-email/helpers/dist/dkim/dkim-verifier.js";
 import { writeToStream } from "@zk-email/helpers/dist/dkim/tools.js";
 import { resolveDNSHTTP } from "@zk-email/helpers/dist/dkim/dns-over-http.js";
-import { generateEmailVerifierInputsFromDKIMResult } from "@zk-email/zkemail-nr";
-import { getAddressHeaderSequence, getHeaderSequence } from "@zk-email/zkemail-nr/dist/utils.js";
+import * as NoirBignum from "@mach-34/noir-bignum-paramgen";
 import forge from "node-forge";
 import { scopeToField } from "./scope.js";
 import { hashDkimKey, membership, type Registry, type RegistrySet } from "./registry.js";
 
-/** Signed-header capacity of the standard circuits (2^17 gates) and the large fallback (2^18, ~2x slower). */
+/**
+ * Capacities of the standard circuits (2^17 gates) and the large fallback (2^18, ~2x slower), mirroring
+ * circuits/core: signed header, DKIM-Signature field (empty b=), From field.
+ */
 export const MAX_HEADER_LENGTH = 768;
 export const MAX_HEADER_LENGTH_LARGE = 1536;
+const LIMITS = { header: MAX_HEADER_LENGTH, dkim: 300, from: 160 };
+const LIMITS_LARGE = { header: MAX_HEADER_LENGTH_LARGE, dkim: 1024, from: 256 };
 /** SHA-256 padding needs 9 bytes after the message */
 const fits = (bytes: number, max: number) => bytes + 9 <= max;
 
@@ -103,18 +107,22 @@ export async function inspectEmail(
   const keyBits = result.modulusLength;
   if (keyBits !== 1024 && keyBits !== 2048) problems.push(`Unsupported DKIM key size: ${keyBits}`);
   const headers: Buffer = result.status.signature_header;
-  // the circuit parses canonicalized header names ("from:"), which only relaxed canonicalization produces
-  const dkimField = /(?:^|\r\n)dkim-signature:([^\r]*)$/.exec(headers.toString("latin1"))?.[1] ?? "";
-  if (!/(?:^|;)\s*c=relaxed/.test(dkimField)) {
-    problems.push("This mail server signs with simple header canonicalization, which is not supported yet");
+  // works for relaxed and simple header canonicalization (original case, folded lines)
+  const text = headers.toString("latin1");
+  const fromSeq = findField(text, "from");
+  const dkimSeq = findField(text, "dkim-signature", true);
+  if (!fromSeq) problems.push("Signed headers do not include From");
+  if (!dkimSeq || Number(dkimSeq.index) + Number(dkimSeq.length) !== text.length) {
+    problems.push("Could not locate the DKIM-Signature being verified");
   }
-  // long signed headers fall back to the large circuit; beyond that, ask for a shorter mail
-  if (!fits(headers.length, MAX_HEADER_LENGTH_LARGE)) {
+  const size = { header: headers.length + 9, dkim: Number(dkimSeq?.length ?? 0), from: Number(fromSeq?.length ?? 0) };
+  const within = (l: typeof LIMITS) => size.header <= l.header && size.dkim <= l.dkim && size.from <= l.from;
+  const large = !within(LIMITS);
+  // beyond the large circuit too: ask for a shorter mail
+  if (!within(LIMITS_LARGE)) {
     problems.push(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH_LARGE - 9}); send a new mail to yourself with a short subject`);
   }
-  const large = !fits(headers.length, MAX_HEADER_LENGTH);
-  const dkimSeq = getHeaderSequence(headers, "dkim-signature");
-  const { value: signedAt } = findTimestamp(headers, dkimSeq);
+  const signedAt = dkimSeq ? findTimestamp(headers, dkimSeq).value : undefined;
 
   const publicKeyPem = result.publicKey.toString();
   const keyHash = keyBits === 1024 || keyBits === 2048 ? (await hashDkimKey(publicKeyPem)).keyHash : undefined;
@@ -147,25 +155,24 @@ export async function prepareEmailInputs(
   const member = membership(opts.set, fromDomain, keyBits, info.keyHash!);
   if (!member) throw new Error(`${fromDomain} (${result.selector}, ${keyBits}-bit) is not in the "${opts.set.category}" registry`);
 
-  const base = generateEmailVerifierInputsFromDKIMResult(
-    {
-      headers,
-      body: Buffer.alloc(0),
-      bodyHash: "",
-      signingDomain: result.signingDomain,
-      publicKey: BigInt(forge.pki.publicKeyFromPem(publicKeyPem).n.toString()),
-      signature: BigInt(`0x${Buffer.from(result.signature, "base64").toString("hex")}`),
-      selector: result.selector,
-      algo: result.algo,
-      format: result.format,
-      modulusLength: keyBits,
+  // circuit inputs, built directly (zkemail's generator only understands relaxed canonicalization).
+  // Bytes past the signed length are zero: nothing unsigned is left for the circuit to misread.
+  const max = info.large ? MAX_HEADER_LENGTH_LARGE : MAX_HEADER_LENGTH;
+  const storage = Array.from({ length: max }, (_, i) => String(i < headers.length ? headers[i] : 0));
+  const modulus = BigInt(forge.pki.publicKeyFromPem(publicKeyPem).n.toString());
+  const base = {
+    header: { storage, len: String(headers.length) },
+    pubkey: {
+      modulus: NoirBignum.bnToLimbStrArray(modulus, keyBits),
+      redc: NoirBignum.bnToRedcLimbStrArray(modulus, keyBits),
     },
-    { ignoreBodyHashCheck: true, maxHeadersLength: info.large ? MAX_HEADER_LENGTH_LARGE : MAX_HEADER_LENGTH },
-  );
+    signature: NoirBignum.bnToLimbStrArray(BigInt(`0x${Buffer.from(result.signature, "base64").toString("hex")}`), keyBits),
+  };
 
-  // zkemail-nr only extracts addresses when the body is checked, so do it here
-  const [fromHeaderSeq, addrSeq] = getAddressHeaderSequence(headers, "from");
-  const address = headers.subarray(Number(addrSeq.index), Number(addrSeq.index) + Number(addrSeq.length)).toString();
+  const text = headers.toString("latin1");
+  const fromHeaderSeq = findField(text, "from")!;
+  const addrSeq = fromAddress(text, fromHeaderSeq);
+  const address = text.slice(Number(addrSeq.index), Number(addrSeq.index) + Number(addrSeq.length));
   const at = address.indexOf("@");
   if (at <= 0 || address.indexOf("@", at + 1) !== -1) throw new Error("Malformed From address");
 
@@ -209,10 +216,53 @@ export function newDeviceSecret(): string {
   return "0x" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Locate `t=<digits>` as its own tag inside the DKIM-Signature header ("; t=" or ";t="). */
-function findTimestamp(headers: Buffer, seq: { index: string; length: string }) {
+type Seq = { index: string; length: string };
+
+/**
+ * Find a header field by (case-insensitive) name in canonicalized header data. A field starts at the
+ * beginning or right after CRLF, and ends at the next CRLF that is not a fold (CRLF + WSP).
+ */
+function findField(text: string, name: string, last = false): Seq | undefined {
+  let found: Seq | undefined;
+  for (let start = 0; start < text.length; ) {
+    let end = start;
+    for (;;) {
+      const cr = text.indexOf("\r\n", end);
+      if (cr < 0) { end = text.length; break; }
+      if (text[cr + 2] === " " || text[cr + 2] === "\t") { end = cr + 2; continue; }
+      end = cr;
+      break;
+    }
+    if (text.slice(start, start + name.length + 1).toLowerCase() === name + ":") {
+      found = { index: String(start), length: String(end - start) };
+      if (!last) return found;
+    }
+    start = end + 2;
+  }
+  return found;
+}
+
+/** The address the circuit will accept: after the last '<' if any, else the last bare token. */
+function fromAddress(text: string, field: Seq): Seq {
+  const start = Number(field.index), end = start + Number(field.length);
+  const value = text.slice(start, end);
+  const lt = value.lastIndexOf("<");
+  if (lt >= 0) {
+    const close = value.indexOf(">", lt);
+    return { index: String(start + lt + 1), length: String((close < 0 ? value.length : close) - lt - 1) };
+  }
+  const m = /[ :]([A-Za-z0-9._@-]+)\s*$/.exec(value);
+  if (!m) throw new Error("Malformed From header");
+  return { index: String(start + m.index + 1), length: String(m[1].length) };
+}
+
+/**
+ * Locate `t=<digits>` as its own tag inside the DKIM-Signature field: ';' then optional whitespace and
+ * at most one fold, exactly the prefixes the circuit accepts.
+ */
+function findTimestamp(headers: Buffer, seq: Seq) {
   const field = headers.subarray(Number(seq.index), Number(seq.index) + Number(seq.length)).toString("latin1");
-  const m = /;( ?)t=(\d{9,12})(?=[; \r]|$)/.exec(field);
+  const m = /;([ \t]?\r\n[ \t]|[ \t])?t=(\d{9,12})(?=[;\s]|$)/.exec(field);
   if (!m) return { index: 0, value: undefined };
-  return { index: Number(seq.index) + m.index + 1 + m[1].length, value: Number(m[2]) };
+  return { index: Number(seq.index) + m.index + 1 + (m[1]?.length ?? 0), value: Number(m[2]) };
 }

@@ -9,17 +9,29 @@ pub global MAX_EMAIL_HEADER_LENGTH_LARGE: u32 = 1536;
 pub global MAX_DOMAIN_LENGTH: u32 = 64;
 /// 2^10 = 1024 (organization, key) leaves per registry set
 pub global REGISTRY_DEPTH: u32 = 10;
-// DKIM-Signature field (with empty b=); upstream's 300 is too small for Google/Microsoft
-global MAX_DKIM_HEADER_FIELD_LENGTH: u32 = 512;
+// DKIM-Signature field (with empty b=) and From field capacities. Real mail: DKIM ~205-235 bytes
+// (Samsung, SKKU/Naver Works, UOS/SpamSniper, iCloud, Outlook), SK hynix 859 (very long h= list).
+pub global MAX_DKIM_FIELD: u32 = 300;
+pub global MAX_FROM_FIELD: u32 = 160;
+pub global MAX_DKIM_FIELD_LARGE: u32 = 1024;
+pub global MAX_FROM_FIELD_LARGE: u32 = 256;
 // RFC 5321 allows 320, but every loop over the address costs gates; organization mailboxes are far
 // shorter. 128 keeps the circuit under 2^17 gates (half the proving time of 2^18).
 pub global MAX_ADDRESS_LENGTH: u32 = 128;
-// "From:" field including a display name such as "=?UTF-8?B?...?= <kim@snu.ac.kr>"
-global MAX_FROM_FIELD_LENGTH: u32 = 192;
 // ceil(MAX_ADDRESS_LENGTH / 31) packed limbs
 global ADDRESS_LIMBS: u32 = 5;
 global CR: u8 = 13;
 global LF: u8 = 10;
+global SP: u8 = 32;
+global HT: u8 = 9;
+
+fn to_lower(c: u8) -> u8 {
+    if (c >= 65) & (c <= 90) { c + 32 } else { c }
+}
+
+fn is_wsp(c: u8) -> bool {
+    (c == SP) | (c == HT)
+}
 // allowable chars (mirrors zkemail): "A-Za-z0-9._-@" = 1, "<: " = 2, ">\r\n" = 3
 global EMAIL_ADDRESS_CHAR_TABLE: [u8; 123] = [
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -47,7 +59,7 @@ pub struct Claim {
  * Proves: "I control <local>@<domain>, (domain, DKIM key) is a leaf of the registry set,
  *          and (optionally) the mail was signed at or after min_timestamp".
  */
-pub fn email_claim<let KEY_LIMBS: u32, let N: u32>(
+pub fn email_claim<let KEY_LIMBS: u32, let N: u32, let DKIM_MAX: u32, let FROM_MAX: u32>(
     header: BoundedVec<u8, N>,
     modulus: [Field; KEY_LIMBS],
     key_bits: Field,
@@ -64,7 +76,7 @@ pub fn email_claim<let KEY_LIMBS: u32, let N: u32>(
     anonymous: bool,
     secret: Field,
 ) -> Claim {
-    let (lower, len) = from_address(header, from_header_sequence, from_address_sequence, at_index);
+    let (lower, len) = from_address::<N, FROM_MAX>(header, from_header_sequence, from_address_sequence, at_index);
 
     let domain_len = len - at_index - 1;
     assert(domain_len <= MAX_DOMAIN_LENGTH, "Domain too long");
@@ -90,7 +102,7 @@ pub fn email_claim<let KEY_LIMBS: u32, let N: u32>(
     let registry_root = merkle_root(leaf, registry_index, registry_path);
 
     if min_timestamp != 0 {
-        let t = dkim_timestamp(header, dkim_header_sequence, timestamp_index);
+        let t = dkim_timestamp::<N, DKIM_MAX>(header, dkim_header_sequence, timestamp_index);
         assert(t >= min_timestamp, "Email is older than min_timestamp");
     }
 
@@ -123,7 +135,7 @@ pub fn email_claim<let KEY_LIMBS: u32, let N: u32>(
  * Constrains: a real, uninterrupted "from:" header field; the address is the bracketed one if a '<'
  * is present; only address characters; exactly one '@' at at_index with non-empty local part and domain.
  */
-fn from_address<let N: u32>(
+fn from_address<let N: u32, let FROM_MAX: u32>(
     header: BoundedVec<u8, N>,
     field: Sequence,
     addr: Sequence,
@@ -131,7 +143,7 @@ fn from_address<let N: u32>(
 ) -> ([u8; MAX_ADDRESS_LENGTH], u32) {
     let field_end = field.end_index();
     assert(field_end <= header.len(), "From field out of bounds");
-    assert(field.length <= MAX_FROM_FIELD_LENGTH, "From field too long");
+    assert(field.length <= FROM_MAX, "From field too long");
     if field.index != 0 {
         assert(header.get_unchecked(field.index - 2) == CR, "From field must start with CRLF");
         assert(header.get_unchecked(field.index - 1) == LF, "From field must start with CRLF");
@@ -139,24 +151,35 @@ fn from_address<let N: u32>(
     if field_end != header.len() {
         assert(header.get_unchecked(field_end) == CR, "From field must end with CRLF");
         assert(header.get_unchecked(field_end + 1) == LF, "From field must end with CRLF");
+        // a CRLF followed by whitespace is a fold (simple canonicalization), not the end of the field
+        assert(!is_wsp(header.get_unchecked(field_end + 2)), "From field ends inside a folded line");
     }
+    // header names are lowercased by relaxed canonicalization but keep their case under simple
     let name = comptime { "from:".as_bytes() };
     for i in 0..5 {
-        assert(header.get_unchecked(field.index + i) == name[i], "Not a From field");
+        assert(to_lower(header.get_unchecked(field.index + i)) == name[i], "Not a From field");
     }
 
-    // the whole value must be on one line; remember the last '<'
+    // one logical line: any CR must start a fold (CR LF WSP); remember the last '<'
     let mut last_angle_bracket = 0;
-    for i in 5..MAX_FROM_FIELD_LENGTH {
+    let mut prev2: u8 = 0;
+    let mut prev1: u8 = 0;
+    for i in 5..FROM_MAX {
         let index = field.index + i;
         if index < field_end {
             let byte = header.get_unchecked(index);
-            assert(byte != CR, "From field must not contain newlines");
+            if prev2 == CR {
+                assert((prev1 == LF) & is_wsp(byte), "From field must not contain line breaks");
+            }
             if byte == 0x3c {
                 last_angle_bracket = index;
             }
+            prev2 = prev1;
+            prev1 = byte;
         }
     }
+    // a CR in the last two bytes would end the field without its fold whitespace
+    assert((prev1 != CR) & (prev2 != CR), "From field must not end in a line break");
     if last_angle_bracket != 0 {
         assert(addr.index == last_angle_bracket + 1, "Address must follow the last '<'");
     }
@@ -206,36 +229,49 @@ fn merkle_root(leaf: Field, index: Field, path: [Field; REGISTRY_DEPTH]) -> Fiel
  * elsewhere in the signed data cannot supply the timestamp. All reads stay inside the field: bytes past
  * header.len() are unsigned witness padding an attacker could fill with extra digits.
  */
-fn dkim_timestamp<let N: u32>(
+fn dkim_timestamp<let N: u32, let DKIM_MAX: u32>(
     header: BoundedVec<u8, N>,
     field: Sequence,
     timestamp_index: u32,
 ) -> u64 {
     let end = field.end_index();
     assert(end == header.len(), "DKIM-Signature must be the last signed header");
-    assert(field.length <= MAX_DKIM_HEADER_FIELD_LENGTH, "DKIM-Signature too long");
+    assert(field.length <= DKIM_MAX, "DKIM-Signature too long");
     assert(field.index >= 2, "DKIM-Signature must start with CRLF");
     assert(header.get_unchecked(field.index - 2) == CR, "DKIM-Signature must start with CRLF");
     assert(header.get_unchecked(field.index - 1) == LF, "DKIM-Signature must start with CRLF");
     let name = comptime { "dkim-signature:".as_bytes() };
     for i in 0..15 {
-        assert(header.get_unchecked(field.index + i) == name[i], "Not a DKIM-Signature field");
+        assert(to_lower(header.get_unchecked(field.index + i)) == name[i], "Not a DKIM-Signature field");
     }
-    // one line: no CR anywhere in the value (upstream skips the first bytes)
-    for i in 15..MAX_DKIM_HEADER_FIELD_LENGTH {
+    // one logical line: any CR must start a fold (CR LF WSP), checked with one read per byte
+    let mut prev2: u8 = 0;
+    let mut prev1: u8 = 0;
+    for i in 15..DKIM_MAX {
         let index = field.index + i;
         if index < end {
-            assert(header.get_unchecked(index) != CR, "DKIM-Signature must not contain newlines");
+            let byte = header.get_unchecked(index);
+            if prev2 == CR {
+                assert((prev1 == LF) & is_wsp(byte), "DKIM-Signature must not contain line breaks");
+            }
+            prev2 = prev1;
+            prev1 = byte;
         }
     }
+    assert((prev1 != CR) & (prev2 != CR), "DKIM-Signature must not end in a line break");
 
-    // "; t=" or ";t=" strictly inside the field, with room for at least one digit
-    assert((timestamp_index >= field.index + 17) & (timestamp_index + 2 < end), "t= outside DKIM-Signature");
-    let space_prefixed = (header.get_unchecked(timestamp_index - 2) == 59)
-        & (header.get_unchecked(timestamp_index - 1) == 32);
+    // the tag starts a new tag-spec: ';' then optional folding whitespace
+    // (";t=", "; t=", ";\r\n\tt=", "; \r\n\tt="), strictly inside the field
+    assert((timestamp_index >= field.index + 20) & (timestamp_index + 2 < end), "t= outside DKIM-Signature");
+    let p1 = header.get_unchecked(timestamp_index - 1);
+    let p2 = header.get_unchecked(timestamp_index - 2);
+    let p3 = header.get_unchecked(timestamp_index - 3);
+    let p4 = header.get_unchecked(timestamp_index - 4);
+    let p5 = header.get_unchecked(timestamp_index - 5);
+    let folded = is_wsp(p1) & (p2 == LF) & (p3 == CR);
     assert(
-        (header.get_unchecked(timestamp_index - 1) == 59) | space_prefixed,
-        "t= must follow ';' or '; '",
+        (p1 == 59) | (is_wsp(p1) & (p2 == 59)) | (folded & (p4 == 59)) | (folded & is_wsp(p4) & (p5 == 59)),
+        "t= must start a new tag",
     );
     assert(header.get_unchecked(timestamp_index) == 116, "Expected 't'");
     assert(header.get_unchecked(timestamp_index + 1) == 61, "Expected '='");
@@ -252,8 +288,9 @@ fn dkim_timestamp<let N: u32>(
                 t = t * 10 + (c - 48) as u64;
                 digits += 1;
             } else {
-                // value ends at a tag separator or at the end of the field, never in the padding
-                assert(!in_field | (c == 59) | (c == 32), "t= must end with ';'");
+                // value ends at a tag separator, whitespace or a fold, or at the end of the field,
+                // never in the unsigned padding
+                assert(!in_field | (c == 59) | is_wsp(c) | (c == CR), "t= must end with ';'");
                 done = true;
             }
         }
@@ -274,7 +311,7 @@ fn test_timestamp_ignores_unsigned_padding() {
     storage[signed.len() + 1] = 57;
     let header = BoundedVec::from_parts(storage, signed.len());
     let field = Sequence { index: 5, length: signed.len() - 5 };
-    assert(dkim_timestamp(header, field, signed.len() - 12) == 1700000000);
+    assert(dkim_timestamp::<MAX_EMAIL_HEADER_LENGTH, MAX_DKIM_FIELD>(header, field, signed.len() - 12) == 1700000000);
 }
 
 #[test(should_fail_with = "DKIM-Signature must be the last signed header")]
@@ -285,5 +322,5 @@ fn test_timestamp_rejects_non_final_dkim_field() {
         storage[i] = signed[i];
     }
     let header = BoundedVec::from_parts(storage, signed.len());
-    let _ = dkim_timestamp(header, Sequence { index: 5, length: 34 }, 27);
+    let _ = dkim_timestamp::<MAX_EMAIL_HEADER_LENGTH, MAX_DKIM_FIELD>(header, Sequence { index: 5, length: 34 }, 27);
 }

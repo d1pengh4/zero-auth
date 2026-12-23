@@ -44,7 +44,7 @@ const r = await verify(proof, { scope: "campus-market.kr", challenge: sessionNon
 
 | 집합 | 지원 기관 | 예시 |
 |---|---|---|
-| `university` | 28 / 40 | 서울대, 연세대, 고려대, 성균관대, POSTECH, 한양대 외 |
+| `university` | 30 / 40 | 서울대, 연세대, 고려대, 성균관대, POSTECH, 한양대 외 |
 | `company` | 14 / 25 | **삼성전자**, SK, 네이버(네이버웍스), 토스, 우아한형제들, KT, 쿠팡, 당근, 엔씨소프트 외 |
 | `hospital` | 4 / 5 | 서울대병원, 서울아산병원, 고려대의료원, 가톨릭중앙의료원 |
 | `public` | 1 / 7 | 한국장학재단 |
@@ -52,7 +52,7 @@ const r = await verify(proof, { scope: "campus-market.kr", challenge: sessionNon
 - 키는 시스템 DNS, Google DoH, Cloudflare DoH 세 곳의 응답이 일치할 때만 등록합니다.
 - 마케팅 발송 키(ESP CNAME, Mailchimp `k2`/`k3`, `ems` 등)는 제외합니다.
 - `scripts/discover-selectors.ts`로 국내 그룹웨어(네이버웍스, 하이웍스, 다우오피스 등)와 날짜형 셀렉터까지 약 150개 이름을 탐색합니다.
-- **삼성전자는 실제 메일로 처음부터 끝까지 검증했습니다**(공개 메일링 리스트 아카이브의 실제 메일 → 실제 레지스트리 → 증명·검증 통과). 나머지 기관은 DNS에서 키를 찾았다는 뜻이며, 실제 메일함 서명에 쓰이는지는 실제 메일로 확인해야 합니다.
+- **실제 메일로 처음부터 끝까지 검증한 기관: 삼성전자, 성균관대(네이버웍스), 서울시립대(스팸스나이퍼, simple 정규화)**. 공개 메일링 리스트 아카이브의 실제 메일 → 실제 레지스트리 → 증명·검증 통과. 나머지 기관은 DNS에서 키를 찾았다는 뜻이며, 실제 메일함 서명에 쓰이는지는 실제 메일로 확인해야 합니다.
 
 ## 동작 방식
 
@@ -159,7 +159,7 @@ node scripts/record.mjs video && node scripts/make-video.mjs video   # 데모 �
 - [x] 실제 운영 메일(iCloud, Outlook/M365)로 회로 검증
 - [x] 실제 메일 인증 웹 앱, inspectEmail, 검증 서버 예제, npm 패키지 구성 (설치 테스트 통과)
 - [x] 셀렉터 탐색 확장 (국내 그룹웨어), 대량 발송 셀렉터 차단
-- [x] **실제 한국 기관 메일(삼성전자)로 end-to-end 검증**, 대형 헤더 회로 추가
+- [x] **실제 한국 기관 메일로 end-to-end 검증**: 삼성전자, 성균관대, 서울시립대. 대형 헤더 회로, simple 헤더 정규화 지원
 - [ ] 더 많은 기관의 실제 메일 검증, 공공기관 셀렉터 수집
 - [ ] 외부 보안 감사
 - [ ] `.eml` 없는 흐름 (Gmail/Outlook API, 브라우저 안에서만, OAuth 클라이언트 필요)

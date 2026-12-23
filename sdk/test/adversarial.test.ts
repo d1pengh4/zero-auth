@@ -115,4 +115,20 @@ test("anonymous mode cannot run without a device secret (would collapse every ps
   await run((i) => { i.anonymous = true; i.secret = "0x1234"; });
 });
 
+test("simple canonicalization: the From field cannot be cut at a fold", async () => {
+  const simple = (await prepareEmailInputs(fx("student-simple.eml"), { scope: "s", set, resolver })).inputs as Record<string, any>;
+  await noir.execute(simple as any); // honest
+  const h = Buffer.from(simple.header.storage.slice(0, Number(simple.header.len)).map(Number)).toString("latin1");
+  const start = Number(simple.from_header_sequence.index);
+  const fold = h.indexOf("\r\n ", start);
+  assert.ok(fold > start);
+  const cut = structuredClone(simple);
+  cut.from_header_sequence = seq(start, fold - start); // "From: Hong Gildong" only
+  await assert.rejects(noir.execute(cut as any), /folded line|outside|follow/);
+  // nor can a fake header line be smuggled in by pretending a fold is a new field
+  const fake = structuredClone(simple);
+  fake.from_header_sequence = seq(fold + 2, Number(simple.from_header_sequence.length) - (fold + 2 - start));
+  await assert.rejects(noir.execute(fake as any));
+});
+
 test("after", async () => destroyHasher());

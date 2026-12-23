@@ -3,7 +3,7 @@
  * date-style names) against organizations with no registered key. Hits are saved as org.selectors hints;
  * build-registry then fetches them with three-resolver agreement and ESP filtering as usual.
  *
- *   npx tsx scripts/discover-selectors.ts [domain|category]
+ *   npx tsx scripts/discover-selectors.ts [domain|category|all]
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolveTxt } from "node:dns/promises";
@@ -25,8 +25,10 @@ const WORDS = [
   "nhn", "works", "worksmobile", "naverworks", "nworks", "kakaowork", "dooray", "bizmeka", "kt", "ktbiz", "hanmail",
   "daum", "nate", "korea", "kr", "gov", "edu", "univ", "ac", "portal", "mailsvr", "mail01", "mail02", "spam01",
   "smail", "kmail", "jmail", "emc", "tmax", "sicc", "groupware", "gw1", "bizmail", "mails", "mailgw", "ems",
+  // found in real Korean mail: Naver Works (SKKU), SpamSniper gateways (UOS), Samsung, SK hynix
+  "spamsniper", "sniper", "jiran", "mail20170921", "skhy1", "skhy2",
   // date styles (Gmail-like yyyymmdd, yyyy, dkimYYYY, mailYYYY, sYYYY)
-  ...years.flatMap((y) => [y, `dkim${y}`, `mail${y}`, `s${y}`, `k${y}`, `${y}01`, `${y}0101`, `${y}0601`]),
+  ...years.flatMap((y) => [y, `dkim${y}`, `mail${y}`, `s${y}`, `k${y}`, `${y}01`, `${y}0101`, `${y}0601`, `spamsniper-${y}`, `spamsniper${y}`]),
 ];
 
 async function exists(name: string) {
@@ -37,7 +39,8 @@ async function exists(name: string) {
   }
 }
 
-const targets = registry.filter((o) => (only ? o.domain === only || o.category === only : o.keys.length === 0));
+// default: organizations without a key; "all" re-probes everyone (an org can use several mail systems)
+const targets = registry.filter((o) => (only === "all" ? true : only ? o.domain === only || o.category === only : o.keys.length === 0));
 console.log(`probing ${WORDS.length} selectors x ${targets.length} organizations`);
 for (const org of targets) {
   const hits: string[] = [];

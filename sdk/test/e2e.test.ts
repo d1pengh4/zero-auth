@@ -176,6 +176,14 @@ test("long signed headers (reply-all, long threads) fall back to the large circu
   assert.equal((await verify({ ...p, large: undefined }, { scope: SCOPE, accept: [universities] })).reason, "Invalid proof");
 });
 
+test("simple header canonicalization (SpamSniper-style) with folded headers -> same person, same nullifier", async () => {
+  const p = await prove(fx("student-simple.eml"), { scope: SCOPE, set: universities, minTimestamp: NOW - 86400, resolver });
+  const r = await verify(p, { scope: SCOPE, accept: [universities], registry, maxAgeDays: 30, now: NOW });
+  assert.equal(r.valid, true, r.reason);
+  assert.equal(r.organization, "테스트대학교");
+  assert.equal(r.nullifier, await nullifierOf(proof));
+});
+
 test("rejects an email whose content was modified after signing", async () => {
   const tampered = fx("student.eml").replace("gildong@test.ac.kr", "imposter@test.ac.kr");
   await assert.rejects(prove(tampered, { scope: SCOPE, set: universities, resolver }), /DKIM verification failed/);

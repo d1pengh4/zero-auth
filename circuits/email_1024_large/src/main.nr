@@ -1,4 +1,7 @@
-use zero_core::{email_claim, MAX_DOMAIN_LENGTH, MAX_EMAIL_HEADER_LENGTH_LARGE as MAX_EMAIL_HEADER_LENGTH, REGISTRY_DEPTH};
+use zero_core::{
+    email_claim, MAX_DKIM_FIELD_LARGE as DKIM_MAX, MAX_DOMAIN_LENGTH,
+    MAX_EMAIL_HEADER_LENGTH_LARGE as MAX_EMAIL_HEADER_LENGTH, MAX_FROM_FIELD_LARGE as FROM_MAX, REGISTRY_DEPTH,
+};
 use zkemail::{dkim::RSAPubkey, KEY_LIMBS_1024, Sequence};
 
 /**
@@ -32,7 +35,7 @@ fn main(
     // keep the challenge as a constrained witness so it can never be optimized out of the proof
     std::as_witness(challenge);
     pubkey.verify_dkim_signature(header, signature);
-    let claim = email_claim(
+    let claim = email_claim::<_, _, DKIM_MAX, FROM_MAX>(
         header,
         pubkey.modulus,
         1024,

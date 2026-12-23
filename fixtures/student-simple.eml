@@ -1,0 +1,19 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=simple/simple; d=test.ac.kr;
+ h=Content-Type: MIME-Version: Message-ID: Date: Subject: To: From;
+ q=dns/txt; s=zero2026; t=1797987600;
+ bh=8+4+RuU/Qxkh0iZpUHzyqWbcN9HKI3kXayWVINMnXWU=;
+ b=AhlCCHvb+3o0VRbE6gcJfUocxWtPzBKJE98Ozaixh0MOThA9ffjbJC6FKdbp1bjashySl0YyE
+ JrtVc+aEMjrCMs9p5KXxASwGtFBXOeSdYWnnQ27gLfRu0gxpJn22MIigcfbPI8lv7XpsefrsPUV
+ h6VreitKpuKFMQeybb43UrdYWuszsYCv6Uh7b0XCBgy6x4QiP9I5E9f0YTeNdcQHUrFXldas893
+ NVDmue1X0aihC/ld0TBuTnlseR5nzwe8h1DDvGGV2PVkLd6bB3Vaqn9EZSyqV46ukHZzkJKhLkC
+ F1tBC6aYHke04Y5W87dQlopHvU8bC3OUHeI23zPiDbgw==
+From: Hong Gildong
+ <gildong@test.ac.kr>
+To: verify@zero.id
+Subject: simple canon
+Date: Wed, 23 Dec 2026 01:00:00 GMT
+Message-ID: <cd92cxxagap@test.ac.kr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+ZERO verification

@@ -2,14 +2,14 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=test.ac.kr;
  h=Content-Type: MIME-Version: Message-ID: Date: Subject: To: From;
  q=dns/txt; s=zero1024; t=1797987600;
  bh=8+4+RuU/Qxkh0iZpUHzyqWbcN9HKI3kXayWVINMnXWU=;
- b=fOlSJkqNIgK4NkpO17BIF+4PlWObwrIwCY3sqWsOIfunQtyxJPdY71NXhQiDkOWOFwba/h0mZ
- jgPqT+MWwU4VKlkQRe+imm1jGRuU2NUrDih5Ad7tky5vqBVxeNP7cy8Hc3WWT87CfhJtEbElz/i
- Z2DbUWNzS01KMIt5y6f4jw4=
+ b=qyrPzY2Tupa8IPai6+IOQKCu5re8IGK3ADbbo4ToMgZDiU+epwF+B9vwc06z8tDPe0MGK3ozR
+ Yhm66ebMUyID9jGtwe0BVUF5VRh0wfZLCXvlW/aTcQ9Oz4liftbWZ7uuBZf2sK5s0O/9uoZ+CAK
+ AxcT5Sn8k6YL74+E5Xazo+8=
 From: Hong Gildong <gildong@test.ac.kr>
 To: colleague0@test.ac.kr, colleague1@test.ac.kr, colleague2@test.ac.kr, colleague3@test.ac.kr, colleague4@test.ac.kr, colleague5@test.ac.kr, colleague6@test.ac.kr, colleague7@test.ac.kr, colleague8@test.ac.kr, colleague9@test.ac.kr, colleague10@test.ac.kr, colleague11@test.ac.kr, colleague12@test.ac.kr, colleague13@test.ac.kr, colleague14@test.ac.kr, colleague15@test.ac.kr, colleague16@test.ac.kr, colleague17@test.ac.kr, colleague18@test.ac.kr, colleague19@test.ac.kr, colleague20@test.ac.kr, colleague21@test.ac.kr, colleague22@test.ac.kr, colleague23@test.ac.kr
 Subject: Re: [PATCH v3] long thread
 Date: Wed, 23 Dec 2026 01:00:00 GMT
-Message-ID: <9z9x7iykge@test.ac.kr>
+Message-ID: <75imv3zfy9k@test.ac.kr>
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
 

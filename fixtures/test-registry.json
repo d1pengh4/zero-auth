@@ -7,12 +7,12 @@
       {
         "selector": "zero2026",
         "bits": 2048,
-        "keyHash": "0x1c7c056ea5e9957c6a00c68d737d861ef5e59b1f8601e0a85623285bdf5d0a1d"
+        "keyHash": "0x27b371f899e8489184eae0dc4be012c600cd82455040e44df27453573ea835c1"
       },
       {
         "selector": "zero1024",
         "bits": 1024,
-        "keyHash": "0x13134ff631e26f97aa3812e5767a291865499701ed1ca127c837b6609e5a548b"
+        "keyHash": "0x1a6fcafd6eee4c4aa750b74d4f46e3dae1dd188669002ca16392cf7e173c2170"
       }
     ]
   },
@@ -24,7 +24,7 @@
       {
         "selector": "s1",
         "bits": 2048,
-        "keyHash": "0x10208a730f016676930bffd79344e6ca1f4b54599fce2ab2114d17dc8f002f14"
+        "keyHash": "0x02c5e8f93bf028aa38685653a95517a5915975963053f9a1b4be6544bff42711"
       }
     ]
   },
@@ -36,7 +36,7 @@
       {
         "selector": "selector1",
         "bits": 2048,
-        "keyHash": "0x196b946c4fc4d64940b73fa9488bf03f70ce6529509f1fc3a33c36503287d302"
+        "keyHash": "0x07951b23232c603b641b98543ee1632f63b45d37df95537b726a44a9c6c898f6"
       }
     ]
   }
