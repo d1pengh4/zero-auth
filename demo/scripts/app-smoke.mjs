@@ -19,5 +19,15 @@ console.log("fixture mail:", await facts());
 await page.click("#btn-test");
 await page.waitForFunction(() => document.querySelector("#result .verdict") || /실패/.test(document.querySelector("#progress").textContent), null, { timeout: 300000 });
 console.log("result      :", (await page.textContent("#result")).replace(/\s+/g, " "), "|", await page.textContent("#progress"));
+// ZERO Pass: enroll once, then two fast sign-ins
+await page.click("#btn-enroll");
+await page.waitForSelector("#services:not([hidden])", { timeout: 300000 });
+console.log("pass enroll :", await page.textContent("#pass-progress"));
+for (const scope of ["campus-market.kr", "study-match.kr"]) {
+  const before = await page.locator("#passlog tbody tr").count();
+  await page.click(`#services button[data-scope="${scope}"]`);
+  await page.waitForFunction((n) => document.querySelectorAll("#passlog tbody tr").length > n, before, { timeout: 120000 });
+}
+console.log("pass log    :", (await page.textContent("#passlog tbody")).replace(/\s+/g, " "));
 await page.screenshot({ path: shot, fullPage: true });
 await browser.close();

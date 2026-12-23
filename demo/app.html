@@ -56,6 +56,21 @@
         <pre class="public" id="public"></pre>
         <button class="secondary" id="btn-download">증명 파일 저장 (.json)</button>
       </section>
+
+      <section class="panel" id="pass-panel" hidden>
+        <div class="panel-head"><span class="dot"></span>4. ZERO Pass <em>한 번 등록하면 어디서나 약 1초</em></div>
+        <p class="pass-intro">메일 증명은 무겁습니다(약 20초). Pass로 한 번 등록해 두면, 이후 서비스에는 메일 없이 약 1초 만에 가입합니다.
+          서비스마다 다른 식별값이 나와서 서비스끼리 연결할 수 없고, 주소 목록이 있어도 역추적할 수 없습니다.</p>
+        <button class="primary" id="btn-enroll">이 메일로 ZERO Pass 만들기 (1회, 약 20초)</button>
+        <div class="progress" id="pass-progress"></div>
+        <div class="services" id="services" hidden>
+          <button class="secondary" data-scope="campus-market.kr">🛒 캠퍼스마켓 가입</button>
+          <button class="secondary" data-scope="study-match.kr">📚 스터디매치 가입</button>
+          <button class="secondary" data-scope="anon-board.kr">🕶️ 익명게시판 가입</button>
+        </div>
+        <table class="passlog" id="passlog" hidden><thead><tr><th>서비스</th><th>시간</th><th>식별값 (서비스별)</th><th>결과</th></tr></thead><tbody></tbody></table>
+        <small class="pass-note">데모에서는 등록 로그를 이 페이지 안에서 흉내 냅니다. 실제로는 공개 등록 서버(examples/enrollment-server.ts)를 씁니다.</small>
+      </section>
     </main>
     <footer class="foot">ZERO는 메일 서버가 붙인 DKIM 전자서명을 영지식으로 검증합니다. 이메일 주소·이름·내용은 증명에 들어가지 않습니다.</footer>
     <script type="module" src="/src/app.ts"></script>

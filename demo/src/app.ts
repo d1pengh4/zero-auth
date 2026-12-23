@@ -1,7 +1,8 @@
 import "./polyfill";
 import {
   prove, verify, preload, inspectEmail, buildSet, newDeviceSecret, decodePublicInputs,
-  type EmailInspection, type Registry, type RegistrySet, type ZeroProof,
+  enroll, provePass, verifyPass, EnrollmentLog,
+  type EmailInspection, type Registry, type RegistrySet, type ZeroProof, type ZeroPass,
 } from "../../sdk/src/index.js";
 import orgs from "../../registry/orgs.json";
 
@@ -143,6 +144,8 @@ async function run(category: string) {
     progress.textContent = `증명 ${took}s · 검증 ${vms}ms`;
 
     $("result-panel").hidden = false;
+    lastCategory = category;
+    $("pass-panel").hidden = !r.valid;
     const label = r.organization ?? r.domain ?? `${CATEGORY_LABEL[r.category ?? ""] ?? r.category} 소속 (기관 비공개)`;
     $("result").innerHTML = r.valid
       ? `<div class="verdict ${category === "test" ? "dup" : "ok"}"><h3>${category === "test" ? "⚠️ 테스트 증명 성공" : "✅ 인증 완료"}</h3><p>${esc(label)}${r.freshSince ? " · 최근 30일 내 활성 계정" : ""}${r.mode === "anonymous" ? " · 익명 가명" : ""}</p>
@@ -160,6 +163,59 @@ async function run(category: string) {
     buttons.forEach((b) => (b.disabled = false));
   }
 }
+
+// ---- ZERO Pass: in-page stand-in for the public enrollment log
+let lastCategory = "";
+let passLog: EnrollmentLog | undefined;
+let pass: ZeroPass | undefined;
+
+$("btn-enroll").addEventListener("click", async () => {
+  if (!raw || !info) return;
+  const btn = $<HTMLButtonElement>("btn-enroll");
+  btn.disabled = true;
+  const progress = $("pass-progress");
+  const t0 = performance.now();
+  const tick = setInterval(() => (progress.textContent = `등록 증명 생성 중… ${((performance.now() - t0) / 1000).toFixed(1)}s`), 100);
+  try {
+    const set = await setFor(lastCategory);
+    passLog ??= new EnrollmentLog([set], registry);
+    const e = await enroll(raw, { set, inspection: info, revealDomain: $<HTMLInputElement>("opt-reveal").checked, threads });
+    const r = await passLog.enroll(e.proof, e.commitment);
+    clearInterval(tick);
+    if (!r.ok) { progress.textContent = `등록 실패: ${r.reason}`; return; }
+    pass = e.pass;
+    try { localStorage.setItem("zero-pass", JSON.stringify(pass)); } catch {}
+    progress.textContent = `✓ 등록 완료 (${((performance.now() - t0) / 1000).toFixed(1)}s). 이제 메일 없이 가입해 보세요`;
+    $("services").hidden = false;
+    $("passlog").hidden = false;
+  } catch (err) {
+    clearInterval(tick);
+    progress.textContent = `실패: ${(err as Error).message}`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("services").addEventListener("click", async (ev) => {
+  const b = (ev.target as HTMLElement).closest("button") as HTMLButtonElement | null;
+  if (!b || !pass || !passLog) return;
+  b.disabled = true;
+  const scope = b.dataset.scope!;
+  const challenge = crypto.randomUUID();
+  const t0 = performance.now();
+  try {
+    const p = await provePass(pass, { scope, challenge, leaves: passLog.leaves(pass.category), threads });
+    const ms = performance.now() - t0;
+    const r = await verifyPass(p, { scope, challenge, roots: passLog.acceptedRoots() });
+    const row = `<tr><td>${esc(b.textContent!.replace(" 가입", ""))}</td><td>${(ms / 1000).toFixed(2)}s</td><td>${r.valid ? r.nullifier.slice(0, 14) + "…" : "-"}</td>
+      <td class="${r.valid ? "ok" : "bad"}">${r.valid ? `✓ ${esc(r.domain ?? (CATEGORY_LABEL[r.category] ?? r.category) + " 소속")}` : esc(r.reason)}</td></tr>`;
+    $("passlog").querySelector("tbody")!.insertAdjacentHTML("beforeend", row);
+  } catch (err) {
+    $("pass-progress").textContent = `실패: ${(err as Error).message}`;
+  } finally {
+    b.disabled = false;
+  }
+});
 
 $("btn-prove").addEventListener("click", () => run($<HTMLSelectElement>("opt-set").value));
 $("btn-test").addEventListener("click", () => run("test"));

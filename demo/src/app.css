@@ -25,3 +25,9 @@
 .progress { font-family: var(--mono); font-size: 13px; color: var(--accent-2); min-height: 18px; }
 .public { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; word-break: break-all; margin: 0; max-height: 260px; overflow: auto; }
 @media (max-width: 600px) { .top { padding: 14px 16px; } .tabs { display: none; } }
+.pass-intro { margin: 0; font-size: 14px; color: #c7ccd8; line-height: 1.6; }
+.services { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.passlog { font-size: 13px; }
+.passlog td.ok { color: var(--ok); font-family: inherit; }
+.passlog td.bad { color: var(--bad); font-family: inherit; }
+.pass-note { color: var(--muted); font-size: 12px; }
