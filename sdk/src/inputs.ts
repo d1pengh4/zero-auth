@@ -34,6 +34,8 @@ export interface PrepareOptions {
   minTimestamp?: number;
   /** Verifier-issued session nonce; binds the proof to this sign-up so a stolen proof cannot be reused */
   challenge?: string;
+  /** Internal: a raw field element as the challenge (ZERO Pass binds its commitment this way) */
+  challengeField?: string;
   /**
    * Anonymous mode: derive the nullifier from this device secret (see newDeviceSecret) instead of the
    * address. Nobody, not even the organization, can link it to a person; the cost is that one member
@@ -196,7 +198,7 @@ export async function prepareEmailInputs(
       registry_path: member.path,
       registry_index: String(member.index),
       scope: scopeToField(opts.scope),
-      challenge: opts.challenge ? scopeToField(`challenge:${opts.challenge}`) : "0",
+      challenge: opts.challengeField ?? (opts.challenge ? scopeToField(`challenge:${opts.challenge}`) : "0"),
       anonymous: !!opts.anonymousSecret,
       secret: opts.anonymousSecret ?? "0",
       reveal_domain: opts.revealDomain ?? true,

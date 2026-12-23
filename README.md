@@ -20,6 +20,23 @@ const r = await verify(proof, { scope: "campus-market.kr", challenge: sessionNon
 // → { valid: true, category: "university", mode: "unique", nullifier: "0x…", domain: undefined }
 ```
 
+## ZERO Pass: 한 번 등록, 어디서나 1초
+
+```ts
+// 최초 1회 (약 20초): 기관 메일로 등록. 기기에는 비밀값만 남고 메일은 버립니다
+const { proof, commitment, pass } = await enroll(eml, { set: universities });
+await fetch(ENROLL_URL + "/enroll", { method: "POST", body: JSON.stringify({ proof, commitment }) });
+savePassOnDevice(pass);
+
+// 이후 모든 서비스 (약 1초)
+const leaves = (await (await fetch(ENROLL_URL + "/members/university")).json()).leaves;
+const p = await provePass(pass, { scope: "campus-market.kr", challenge, leaves });
+// 서비스 서버
+const r = await verifyPass(p, { scope: "campus-market.kr", challenge, roots });
+```
+
+서비스별 nullifier가 기기 비밀값에서 나오기 때문에, **중복 가입 방지와 "주소 목록으로도 역추적 불가"를 동시에** 만족합니다. 자세한 트레이드오프는 [SECURITY.md](SECURITY.md#4-1-zero-pass-한-번-등록-빠른-재사용)에 있습니다.
+
 ## 왜 ZERO인가
 
 | | 기존 인증 (메일 코드 / 증명서 업로드) | ZERO |
@@ -79,6 +96,7 @@ const r = await verify(proof, { scope: "campus-market.kr", challenge: sessionNon
 | 1024비트 | 116,366 | 2^17 | 약 20~100ms |
 | 2048비트 대형 (서명 헤더 1,536바이트까지) | 197,564 | 2^18 | 약 20~100ms |
 | 1024비트 대형 | 184,577 | 2^18 | 약 20~100ms |
+| **ZERO Pass** | **6,730** | 2^13 | 증명 약 1.2초 |
 
 SDK가 서명 헤더 크기를 보고 표준 회로를 우선 쓰고, 넘칠 때만 대형 회로로 전환합니다("나에게 보내기" 메일은 보통 약 400바이트).
 
@@ -125,6 +143,7 @@ circuits/
   email_1024/  1024비트 DKIM 회로
 sdk/           @zero-id/sdk: inspectEmail / prove / verify / buildSet (Node, 브라우저)
   examples/    verifier-server.ts: challenge 발급, 가입, 중복 차단 (의존성 없음)
+               enrollment-server.ts: ZERO Pass 등록 로그 (회원 트리 공개, 재검증 가능)
 demo/          index.html 시나리오 데모, app.html 실제 메일 인증 앱, 영상 녹화 스크립트
 registry/      orgs.json (기관·키), sets.json (카테고리별 Merkle 루트)
 fixtures/      테스트용 DKIM 서명 메일 (가상 기관)
@@ -160,6 +179,7 @@ node scripts/record.mjs video && node scripts/make-video.mjs video   # 데모 �
 - [x] 실제 메일 인증 웹 앱, inspectEmail, 검증 서버 예제, npm 패키지 구성 (설치 테스트 통과)
 - [x] 셀렉터 탐색 확장 (국내 그룹웨어), 대량 발송 셀렉터 차단
 - [x] **실제 한국 기관 메일로 end-to-end 검증**: 삼성전자, 성균관대, 서울시립대. 대형 헤더 회로, simple 헤더 정규화 지원
+- [x] **ZERO Pass**: 한 번 등록 후 약 1초 재사용, 등록 로그와 서버 예제
 - [ ] 더 많은 기관의 실제 메일 검증, 공공기관 셀렉터 수집
 - [ ] 외부 보안 감사
 - [ ] `.eml` 없는 흐름 (Gmail/Outlook API, 브라우저 안에서만, OAuth 클라이언트 필요)

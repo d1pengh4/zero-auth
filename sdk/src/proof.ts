@@ -30,6 +30,8 @@ export interface VerifyOptions {
   maxAgeDays?: number;
   /** Session nonce you issued for this sign-up; rejects proofs made for any other session */
   challenge?: string;
+  /** Internal: expected raw challenge field (ZERO Pass enrollment) */
+  challengeField?: string;
   /** Accept anonymous-mode proofs (unlinkable pseudonyms; one member may hold several). Default false. */
   allowAnonymous?: boolean;
   /** Require the prover to disclose the organization */
@@ -129,7 +131,9 @@ export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<Verifie
   if (out.anonymous && !opts.allowAnonymous) {
     return { valid: false, reason: "This service requires unique (duplicate-proof) membership, not an anonymous pseudonym" };
   }
-  const expectedChallenge = opts.challenge ? BigInt(scopeToField(`challenge:${opts.challenge}`)) : 0n;
+  const expectedChallenge = opts.challengeField !== undefined
+    ? BigInt(opts.challengeField)
+    : opts.challenge ? BigInt(scopeToField(`challenge:${opts.challenge}`)) : 0n;
   if (BigInt(out.challenge) !== expectedChallenge) {
     return { valid: false, reason: "Proof was generated for a different session (challenge mismatch)" };
   }

@@ -52,7 +52,7 @@ export interface RegistrySet {
 
 let bbP: Promise<Barretenberg> | undefined;
 /** Poseidon2 (bb native), identical to std::hash::poseidon2::Poseidon2::hash in the circuit. */
-async function poseidon2(inputs: bigint[]): Promise<bigint> {
+export async function poseidon2(inputs: bigint[]): Promise<bigint> {
   const bb = await (bbP ??= Barretenberg.new({ threads: 1 }));
   const out = await bb.poseidon2Hash(inputs.map((x) => new Fr(x)));
   return BigInt(out.toString());
