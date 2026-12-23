@@ -1,18 +1,29 @@
 use std::hash::pedersen_hash;
-use poseidon::poseidon::bn254::{hash_2, hash_6};
-use zkemail::{
-    headers::{constrain_header_field, email_address::get_email_address},
-    MAX_EMAIL_ADDRESS_LENGTH, Sequence,
-};
+use std::hash::poseidon2::Poseidon2;
+use zkemail::{headers::constrain_header_field, Sequence};
 
-pub global MAX_EMAIL_HEADER_LENGTH: u32 = 1024;
+pub global MAX_EMAIL_HEADER_LENGTH: u32 = 768;
 pub global MAX_DOMAIN_LENGTH: u32 = 64;
 /// 2^10 = 1024 (organization, key) leaves per registry set
 pub global REGISTRY_DEPTH: u32 = 10;
 // upstream caps DKIM-Signature at 300 bytes; Google/Microsoft headers can exceed that
 global MAX_DKIM_HEADER_FIELD_LENGTH: u32 = 512;
-// ceil(MAX_EMAIL_ADDRESS_LENGTH / 31) packed limbs
-global ADDRESS_LIMBS: u32 = 11;
+// RFC 5321 allows 320, but every loop over the address costs gates; organization mailboxes are far
+// shorter. 128 keeps the circuit under 2^17 gates (half the proving time of 2^18).
+pub global MAX_ADDRESS_LENGTH: u32 = 128;
+// "From:" field including a display name such as "=?UTF-8?B?...?= <kim@snu.ac.kr>"
+global MAX_FROM_FIELD_LENGTH: u32 = 192;
+// ceil(MAX_ADDRESS_LENGTH / 31) packed limbs
+global ADDRESS_LIMBS: u32 = 5;
+global CR: u8 = 13;
+global LF: u8 = 10;
+// allowable chars (mirrors zkemail): "A-Za-z0-9._-@" = 1, "<: " = 2, ">\r\n" = 3
+global EMAIL_ADDRESS_CHAR_TABLE: [u8; 123] = [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 0, 2, 0, 3, 0,
+    1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1,
+    0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+];
 global DOMAIN_LIMBS: u32 = 3;
 global MAX_TIMESTAMP_DIGITS: u32 = 12;
 
@@ -27,14 +38,14 @@ pub struct Claim {
 
 /**
  * Key-size independent part of the ZERO email credential.
- * Must be called on a header whose DKIM signature has already been verified with `pubkey_hash`.
+ * Must be called on a header whose DKIM signature has already been verified with `modulus`.
  *
  * Proves: "I control <local>@<domain>, (domain, DKIM key) is a leaf of the registry set,
  *          and (optionally) the mail was signed at or after min_timestamp".
  */
-pub fn email_claim(
+pub fn email_claim<let KEY_LIMBS: u32>(
     header: BoundedVec<u8, MAX_EMAIL_HEADER_LENGTH>,
-    pubkey_hash: [Field; 2],
+    modulus: [Field; KEY_LIMBS],
     key_bits: Field,
     from_header_sequence: Sequence,
     from_address_sequence: Sequence,
@@ -47,25 +58,7 @@ pub fn email_claim(
     reveal_domain: bool,
     min_timestamp: u64,
 ) -> Claim {
-    let from = comptime { "from".as_bytes() };
-    let address = get_email_address(header, from_header_sequence, from_address_sequence, from);
-    let len = address.len();
-
-    // normalize case so Kim@SNU.ac.kr and kim@snu.ac.kr map to the same nullifier
-    let mut lower: [u8; MAX_EMAIL_ADDRESS_LENGTH] = [0; MAX_EMAIL_ADDRESS_LENGTH];
-    for i in 0..MAX_EMAIL_ADDRESS_LENGTH {
-        let c = address.get_unchecked(i);
-        lower[i] = if (c >= 65) & (c <= 90) { c + 32 } else { c };
-    }
-
-    // exactly one '@', with a non-empty local part and domain
-    assert((at_index > 0) & (at_index + 1 < len), "Invalid '@' position");
-    assert(lower[at_index] == 64, "Expected '@' at at_index");
-    for i in 0..MAX_EMAIL_ADDRESS_LENGTH {
-        if (i < len) & (i != at_index) {
-            assert(lower[i] != 64, "Multiple '@' in address");
-        }
-    }
+    let (lower, len) = from_address(header, from_header_sequence, from_address_sequence, at_index);
 
     let domain_len = len - at_index - 1;
     assert(domain_len <= MAX_DOMAIN_LENGTH, "Domain too long");
@@ -82,10 +75,12 @@ pub fn email_claim(
     domain.len = domain_len;
 
     // registry membership: leaf binds the DKIM key to the exact domain it may sign for,
-    // and to the circuit size (a 1024-bit key zero-padded into the 2048 circuit hashes identically)
-    let leaf = hash_6([
-        pubkey_hash[0], pubkey_hash[1], domain_limbs[0], domain_limbs[1], domain_limbs[2], key_bits,
-    ]);
+    // and to the circuit size (a 1024-bit key zero-padded into the 2048 circuit would hash differently
+    // only by limb count, so bind it explicitly). Only the modulus is committed: the RSA constraints
+    // depend on it alone (redc is an unconstrained Barrett hint).
+    // Poseidon2 is a native bb black box: far cheaper than the circom-style Poseidon.
+    let key_hash = Poseidon2::hash(modulus, KEY_LIMBS);
+    let leaf = Poseidon2::hash([key_hash, domain_limbs[0], domain_limbs[1], domain_limbs[2], key_bits], 5);
     let registry_root = merkle_root(leaf, registry_index, registry_path);
 
     if min_timestamp != 0 {
@@ -95,7 +90,7 @@ pub fn email_claim(
 
     // nullifier preimage: address packed 31 bytes per field, then length and scope
     let mut preimage: [Field; ADDRESS_LIMBS + 2] = [0; ADDRESS_LIMBS + 2];
-    for i in 0..MAX_EMAIL_ADDRESS_LENGTH {
+    for i in 0..MAX_ADDRESS_LENGTH {
         if i < len {
             let limb = i / 31;
             preimage[limb] = preimage[limb] * 256 + lower[i] as Field;
@@ -108,11 +103,82 @@ pub fn email_claim(
     Claim { registry_root, domain: disclosed, nullifier: pedersen_hash(preimage) }
 }
 
+/**
+ * Extract the From address, lowercased, in one pass over MAX_ADDRESS_LENGTH bytes.
+ * Constrains: a real, uninterrupted "from:" header field; the address is the bracketed one if a '<'
+ * is present; only address characters; exactly one '@' at at_index with non-empty local part and domain.
+ */
+fn from_address(
+    header: BoundedVec<u8, MAX_EMAIL_HEADER_LENGTH>,
+    field: Sequence,
+    addr: Sequence,
+    at_index: u32,
+) -> ([u8; MAX_ADDRESS_LENGTH], u32) {
+    let field_end = field.end_index();
+    assert(field_end <= header.len(), "From field out of bounds");
+    assert(field.length <= MAX_FROM_FIELD_LENGTH, "From field too long");
+    if field.index != 0 {
+        assert(header.get_unchecked(field.index - 2) == CR, "From field must start with CRLF");
+        assert(header.get_unchecked(field.index - 1) == LF, "From field must start with CRLF");
+    }
+    if field_end != header.len() {
+        assert(header.get_unchecked(field_end) == CR, "From field must end with CRLF");
+        assert(header.get_unchecked(field_end + 1) == LF, "From field must end with CRLF");
+    }
+    let name = comptime { "from:".as_bytes() };
+    for i in 0..5 {
+        assert(header.get_unchecked(field.index + i) == name[i], "Not a From field");
+    }
+
+    // the whole value must be on one line; remember the last '<'
+    let mut last_angle_bracket = 0;
+    for i in 5..MAX_FROM_FIELD_LENGTH {
+        let index = field.index + i;
+        if index < field_end {
+            let byte = header.get_unchecked(index);
+            assert(byte != CR, "From field must not contain newlines");
+            if byte == 0x3c {
+                last_angle_bracket = index;
+            }
+        }
+    }
+    if last_angle_bracket != 0 {
+        assert(addr.index == last_angle_bracket + 1, "Address must follow the last '<'");
+    }
+
+    let len = addr.length;
+    let addr_end = addr.end_index();
+    assert((addr.index >= field.index + 5) & (addr_end <= field_end), "Address outside From field");
+    assert(len <= MAX_ADDRESS_LENGTH, "Address too long");
+    assert(EMAIL_ADDRESS_CHAR_TABLE[header.get_unchecked(addr.index - 1)] == 2, "Bad char before address");
+    if addr_end < header.len() {
+        assert(EMAIL_ADDRESS_CHAR_TABLE[header.get_unchecked(addr_end)] == 3, "Bad char after address");
+    }
+    assert((at_index > 0) & (at_index + 1 < len), "Invalid '@' position");
+
+    let mut lower: [u8; MAX_ADDRESS_LENGTH] = [0; MAX_ADDRESS_LENGTH];
+    for i in 0..MAX_ADDRESS_LENGTH {
+        if i < len {
+            let c = header.get_unchecked(addr.index + i);
+            assert(EMAIL_ADDRESS_CHAR_TABLE[c] == 1, "Invalid address character");
+            // exactly one '@'
+            assert((c == 64) == (i == at_index), "Expected exactly one '@' at at_index");
+            // normalize case so Kim@SNU.ac.kr and kim@snu.ac.kr map to the same nullifier
+            lower[i] = if (c >= 65) & (c <= 90) { c + 32 } else { c };
+        }
+    }
+    (lower, len)
+}
+
 fn merkle_root(leaf: Field, index: Field, path: [Field; REGISTRY_DEPTH]) -> Field {
     let bits: [u1; REGISTRY_DEPTH] = index.to_le_bits();
     let mut node = leaf;
     for i in 0..REGISTRY_DEPTH {
-        node = if bits[i] == 1 { hash_2([path[i], node]) } else { hash_2([node, path[i]]) };
+        node = if bits[i] == 1 {
+            Poseidon2::hash([path[i], node], 2)
+        } else {
+            Poseidon2::hash([node, path[i]], 2)
+        };
     }
     node
 }

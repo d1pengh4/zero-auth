@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolveCname, resolveTxt } from "node:dns/promises";
 import forge from "node-forge";
-import { hashDkimKey, buildSet, type Registry } from "../src/index.js";
+import { hashDkimKey, buildSet, destroyHasher, type Registry } from "../src/index.js";
 
 const FILE = new URL("../../registry/orgs.json", import.meta.url);
 const SELECTORS = ["google", "selector1", "selector2", "default", "dkim", "mail", "s1", "s2", "k1", "key1", "smtp", "dkim1", "s1024", "s2048"];
@@ -52,7 +52,7 @@ for (const uni of registry) {
     found.push(`${selector}(${key.bits})`);
     if (key.bits !== 1024 && key.bits !== 2048) continue; // circuits exist for these sizes only
     const hashes = await hashDkimKey(key.pem);
-    const existing = uni.keys.find((k) => k.modulusHash === hashes.modulusHash);
+    const existing = uni.keys.find((k) => k.keyHash === hashes.keyHash);
     if (existing) existing.seen = today;
     else uni.keys.push({ selector, ...hashes, seen: today });
   }
@@ -72,3 +72,4 @@ for (const category of [...new Set(registry.map((o) => o.category))]) {
   console.log(`${category.padEnd(11)} ${ready}/${orgs.length} organizations, ${set.leaves.length} keys`);
 }
 writeFileSync(new URL("../../registry/sets.json", import.meta.url), JSON.stringify(sets, null, 2) + "\n");
+await destroyHasher();

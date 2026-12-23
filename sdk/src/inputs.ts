@@ -7,7 +7,7 @@ import forge from "node-forge";
 import { scopeToField } from "./scope.js";
 import { hashDkimKey, membership, type RegistrySet } from "./registry.js";
 
-export const MAX_HEADER_LENGTH = 1024;
+export const MAX_HEADER_LENGTH = 768;
 
 export type KeyBits = 1024 | 2048;
 
@@ -53,13 +53,14 @@ export async function prepareEmailInputs(rawEmail: string | Uint8Array, opts: Pr
   if (keyBits !== 1024 && keyBits !== 2048) throw new Error(`Unsupported DKIM key size: ${keyBits}`);
 
   const headers: Buffer = result.status.signature_header;
-  if (headers.length > MAX_HEADER_LENGTH - 64) {
-    throw new Error(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH - 64})`);
+  // SHA-256 padding needs 9 bytes; keep the subject short if a mail server signs many headers
+  if (headers.length + 9 > MAX_HEADER_LENGTH) {
+    throw new Error(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH - 9}); resend with a short subject`);
   }
 
   const publicKeyPem = result.publicKey.toString();
-  const { modulusHash } = await hashDkimKey(publicKeyPem);
-  const member = membership(opts.set, fromDomain, keyBits, modulusHash);
+  const { keyHash } = await hashDkimKey(publicKeyPem);
+  const member = membership(opts.set, fromDomain, keyBits, keyHash);
   if (!member) throw new Error(`${fromDomain} (${result.selector}, ${keyBits}-bit) is not in the "${opts.set.category}" registry`);
 
   const base = generateEmailVerifierInputsFromDKIMResult(

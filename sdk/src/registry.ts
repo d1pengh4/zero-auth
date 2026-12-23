@@ -1,6 +1,5 @@
-import { hashRSAPublicKey } from "@zk-email/zkemail-nr";
 import * as NoirBignum from "@mach-34/noir-bignum-paramgen";
-import { buildPoseidon } from "circomlibjs";
+import { Barretenberg, Fr } from "@aztec/bb.js";
 import forge from "node-forge";
 
 export const REGISTRY_DEPTH = 10;
@@ -11,8 +10,8 @@ export type Category = "university" | "company" | "public" | "hospital" | (strin
 export interface RegistryKey {
   selector: string;
   bits: 1024 | 2048;
-  modulusHash: string;
-  redcHash: string;
+  /** Poseidon2 of the RSA modulus limbs, matching the circuit */
+  keyHash: string;
   /** ISO date the key was last observed in DNS */
   seen?: string;
 }
@@ -30,26 +29,31 @@ export type Registry = Organization[];
 export interface RegistrySet {
   category: Category;
   root: string;
-  leaves: { domain: string; bits: number; modulusHash: string; redcHash: string; leaf: string }[];
+  leaves: { domain: string; bits: number; keyHash: string; leaf: string }[];
   layers: string[][];
 }
 
-let poseidonP: ReturnType<typeof buildPoseidon> | undefined;
-async function poseidon(inputs: bigint[]): Promise<bigint> {
-  const p = await (poseidonP ??= buildPoseidon());
-  return p.F.toObject(p(inputs));
+let bbP: Promise<Barretenberg> | undefined;
+/** Poseidon2 (bb native), identical to std::hash::poseidon2::Poseidon2::hash in the circuit. */
+async function poseidon2(inputs: bigint[]): Promise<bigint> {
+  const bb = await (bbP ??= Barretenberg.new({ threads: 1 }));
+  const out = await bb.poseidon2Hash(inputs.map((x) => new Fr(x)));
+  return BigInt(out.toString());
 }
 
-/** Poseidon hashes of an RSA DKIM key, matching RSAPubkey::hash() in the circuit. */
-export async function hashDkimKey(pem: string): Promise<{ bits: 1024 | 2048; modulusHash: string; redcHash: string }> {
+export async function destroyHasher() {
+  const bb = await bbP;
+  bbP = undefined;
+  await bb?.destroy();
+}
+
+/** Hash of an RSA DKIM key as committed in registry leaves. */
+export async function hashDkimKey(pem: string): Promise<{ bits: 1024 | 2048; keyHash: string }> {
   const n = BigInt(forge.pki.publicKeyFromPem(pem).n.toString());
   const bits = n.toString(2).length;
   if (bits !== 1024 && bits !== 2048) throw new Error(`Unsupported key size ${bits}`);
-  const { modulusHash, redcHash } = await hashRSAPublicKey(
-    NoirBignum.bnToLimbStrArray(n, bits).map(BigInt),
-    NoirBignum.bnToRedcLimbStrArray(n, bits).map(BigInt),
-  );
-  return { bits, modulusHash: toHex(modulusHash), redcHash: toHex(redcHash) };
+  const limbs = NoirBignum.bnToLimbStrArray(n, bits).map(BigInt);
+  return { bits, keyHash: toHex(await poseidon2(limbs)) };
 }
 
 /** Fixed-width packing of the zero-padded domain into 3 x 31-byte limbs (mirrors the circuit). */
@@ -61,15 +65,15 @@ export function domainLimbs(domain: string): bigint[] {
   return limbs;
 }
 
-export async function leafHash(domain: string, key: Pick<RegistryKey, "bits" | "modulusHash" | "redcHash">) {
-  return poseidon([BigInt(key.modulusHash), BigInt(key.redcHash), ...domainLimbs(domain), BigInt(key.bits)]);
+export async function leafHash(domain: string, key: Pick<RegistryKey, "bits" | "keyHash">) {
+  return poseidon2([BigInt(key.keyHash), ...domainLimbs(domain), BigInt(key.bits)]);
 }
 
 export async function buildSet(registry: Registry, category: Category): Promise<RegistrySet> {
   const leaves = [];
   for (const org of registry.filter((o) => o.category === category)) {
     for (const k of org.keys) {
-      leaves.push({ domain: org.domain, bits: k.bits, modulusHash: k.modulusHash, redcHash: k.redcHash, leaf: toHex(await leafHash(org.domain, k)) });
+      leaves.push({ domain: org.domain, bits: k.bits, keyHash: k.keyHash, leaf: toHex(await leafHash(org.domain, k)) });
     }
   }
   if (leaves.length > 2 ** REGISTRY_DEPTH) throw new Error(`Set ${category} exceeds ${2 ** REGISTRY_DEPTH} leaves`);
@@ -79,7 +83,7 @@ export async function buildSet(registry: Registry, category: Category): Promise<
   for (let d = 0; d < REGISTRY_DEPTH; d++) {
     const next: bigint[] = [];
     const width = Math.max(1, Math.ceil(layer.length / 2));
-    for (let i = 0; i < width; i++) next.push(await poseidon([layer[2 * i] ?? 0n, layer[2 * i + 1] ?? 0n]));
+    for (let i = 0; i < width; i++) next.push(await poseidon2([layer[2 * i] ?? 0n, layer[2 * i + 1] ?? 0n]));
     layer = next;
     layers.push(layer.map(toHex));
   }
@@ -87,9 +91,9 @@ export async function buildSet(registry: Registry, category: Category): Promise<
 }
 
 /** Merkle path for (domain, key) inside a set, or undefined if the key is not registered there. */
-export function membership(set: RegistrySet, domain: string, bits: number, modulusHash: string) {
+export function membership(set: RegistrySet, domain: string, bits: number, keyHash: string) {
   const index = set.leaves.findIndex(
-    (l) => l.domain === domain.toLowerCase() && l.bits === bits && BigInt(l.modulusHash) === BigInt(modulusHash),
+    (l) => l.domain === domain.toLowerCase() && l.bits === bits && BigInt(l.keyHash) === BigInt(keyHash),
   );
   if (index < 0) return undefined;
   const path: string[] = [];

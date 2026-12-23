@@ -7,14 +7,12 @@
       {
         "selector": "zero2026",
         "bits": 2048,
-        "modulusHash": "0x230d8b3eac06d285b08c1d612b111219596af996970966e81644d756f9929a90",
-        "redcHash": "0x1fa68ed4abe103ec0a882e24f0c623ede603722d65942a0d7e5050aa5994a091"
+        "keyHash": "0x0ad6a9e73e4cb84737e9c72ba8c0617fea699e414aca9777d2b5a4784d29ea99"
       },
       {
         "selector": "zero1024",
         "bits": 1024,
-        "modulusHash": "0x25413b7f5df7956afd3d18fcc1391cbd4f6211fa09180e57b8b96e455a15ce2c",
-        "redcHash": "0x219e1eff3dbb2f159716e45da2d80d97b0cdeef163d0d92eb301c0dd15e5bcae"
+        "keyHash": "0x0f346ca9724098581d2acf556627e559e4b09858cb78930dc3ea27b82ff5fda7"
       }
     ]
   },
@@ -26,8 +24,7 @@
       {
         "selector": "s1",
         "bits": 2048,
-        "modulusHash": "0x0b1015a391453a887a2ab7a1cf29a180c4c90d3449ab16dca61c7af8fe9de5c6",
-        "redcHash": "0x0c2f79c9e63dd8f9b4793f39ecbd1f735162df495d55d09ca79dca270e544322"
+        "keyHash": "0x23e8afaa6e4f6745e1bba7f1084f6a4b377e9d0c8184e6d21a19a196856051f3"
       }
     ]
   },
@@ -39,8 +36,7 @@
       {
         "selector": "selector1",
         "bits": 2048,
-        "modulusHash": "0x0f480dc0855306c10f1616d346c9485d9ee84d2e17dfa6a90ff4edf88ec0f27f",
-        "redcHash": "0x2ef809d8e9b9cc944e1a72a2792e9ca08d0fee2a0cd9111ad37f631f952e1f64"
+        "keyHash": "0x1efdd9ecc8353e280711f247ff77e60dcc8d4c9b0a2ec0f72482933ce576f627"
       }
     ]
   }

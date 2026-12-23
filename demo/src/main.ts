@@ -1,5 +1,5 @@
 import "./polyfill";
-import { prove, verify, buildSet, decodePublicInputs, type Registry, type RegistrySet, type ZeroProof } from "../../sdk/src/index.js";
+import { prove, verify, preload, buildSet, decodePublicInputs, type Registry, type RegistrySet, type ZeroProof } from "../../sdk/src/index.js";
 import registryJson from "../../fixtures/test-registry.json";
 import dns from "../../fixtures/test-dns.json";
 import studentEml from "../../fixtures/student.eml?raw";
@@ -214,4 +214,6 @@ $("btn-again").addEventListener("click", () => {
 });
 
 render(current);
+// warm the prover while the user looks at the page / picks a file
+preload({ threads }).catch(() => {});
 (window as any).zeroReady = true;

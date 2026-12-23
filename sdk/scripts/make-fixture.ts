@@ -5,7 +5,7 @@
 import { generateKeyPairSync } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dkimSign } from "mailauth";
-import { hashDkimKey, type Registry } from "../src/index.js";
+import { hashDkimKey, destroyHasher, type Registry } from "../src/index.js";
 
 const OUT = new URL("../../fixtures/", import.meta.url);
 // fixed clock so freshness tests are deterministic
@@ -77,3 +77,4 @@ const dns = Object.fromEntries(
 );
 writeFileSync(new URL("test-dns.json", OUT), JSON.stringify(dns, null, 2) + "\n");
 console.log("fixtures written to", OUT.pathname);
+await destroyHasher();

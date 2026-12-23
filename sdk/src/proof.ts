@@ -5,7 +5,7 @@ import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
 import vks from "../circuit/vks.json" with { type: "json" };
 import { prepareEmailInputs, type KeyBits, type PrepareOptions } from "./inputs.js";
 import { scopeToField } from "./scope.js";
-import { toHex, type Category, type Registry, type RegistrySet } from "./registry.js";
+import { destroyHasher, toHex, type Category, type Registry, type RegistrySet } from "./registry.js";
 
 const MAX_DOMAIN_LENGTH = 64;
 
@@ -62,6 +62,14 @@ function getBackend(bits: KeyBits, threads?: number) {
   let b = backends.get(bits);
   if (!b) backends.set(bits, (b = new UltraHonkBackend(CIRCUITS[bits].bytecode, { threads: threads ?? 4 })));
   return b;
+}
+
+/**
+ * Warm up the prover (WASM, SRS, circuit) in the background, e.g. on page load or while the user
+ * picks their .eml. Removes the one-time setup cost (~8s) from the first proof.
+ */
+export async function preload(opts: { keyBits?: KeyBits[]; threads?: number } = {}) {
+  await Promise.all((opts.keyBits ?? [1024, 2048]).map((bits) => getBackend(bits as KeyBits, opts.threads).getVerificationKey()));
 }
 
 /**
@@ -146,7 +154,7 @@ export function decodePublicInputs(pi: string[]) {
 }
 
 export async function destroy() {
-  await Promise.all([...backends.values()].map((b) => b.destroy()).concat(verifier ? [verifier.destroy()] : []));
+  await Promise.all([...backends.values()].map((b) => b.destroy()).concat(verifier ? [verifier.destroy()] : [], [destroyHasher()]));
   backends.clear();
   verifier = undefined;
 }

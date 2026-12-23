@@ -27,7 +27,7 @@ fn main(
     pubkey.verify_dkim_signature(header, signature);
     let claim = email_claim(
         header,
-        pubkey.hash(),
+        pubkey.modulus,
         2048,
         from_header_sequence,
         from_address_sequence,
