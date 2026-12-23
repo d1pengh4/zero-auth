@@ -42,14 +42,17 @@ const r = await verify(proof, { scope: "campus-market.kr", challenge: sessionNon
 
 ## 레지스트리 현황 (2026-12-23, DNS 자동 수집)
 
-| 집합 | 지원 기관 | 키 | 예시 |
-|---|---|---|---|
-| `university` | 25 / 40 | 34 | 서울대, 연세대, 고려대, 성균관대, POSTECH, 한양대 외 |
-| `company` | 11 / 25 | 21 | 토스, 우아한형제들, KT, 쿠팡, 당근, 엔씨소프트, LG CNS 외 |
-| `hospital` | 3 / 5 | 3 | 서울대병원, 서울아산병원, 고려대의료원 |
-| `public` | 0 / 7 | 0 | 비표준 셀렉터라 실제 메일 샘플로 수집이 필요합니다 |
+| 집합 | 지원 기관 | 예시 |
+|---|---|---|
+| `university` | 28 / 40 | 서울대, 연세대, 고려대, 성균관대, POSTECH, 한양대 외 |
+| `company` | 12 / 25 | 네이버(네이버웍스), 토스, 우아한형제들, KT, 쿠팡, 당근, 엔씨소프트 외 |
+| `hospital` | 4 / 5 | 서울대병원, 서울아산병원, 고려대의료원, 가톨릭중앙의료원 |
+| `public` | 1 / 7 | 한국장학재단 |
 
-DNS에서 키를 찾았다는 뜻이며, 실제 직원·학생 메일함 서명에 쓰이는지는 실제 메일로 확인해야 합니다.
+- 키는 시스템 DNS, Google DoH, Cloudflare DoH 세 곳의 응답이 일치할 때만 등록합니다.
+- 마케팅 발송 키(ESP CNAME, Mailchimp `k2`/`k3`, `ems` 등)는 제외합니다.
+- `scripts/discover-selectors.ts`로 국내 그룹웨어(네이버웍스, 하이웍스, 다우오피스 등)와 날짜형 셀렉터까지 약 150개 이름을 탐색합니다.
+- DNS에서 키를 찾았다는 뜻이며, 실제 메일함 서명에 쓰이는지는 실제 메일로 확인해야 합니다.
 
 ## 동작 방식
 
@@ -116,8 +119,9 @@ circuits/
   core/        주소 파싱, 도메인, Merkle 멤버십, t= 파싱, nullifier
   email_2048/  2048비트 DKIM 회로
   email_1024/  1024비트 DKIM 회로
-sdk/           @zero-id/sdk: prove / verify / buildSet (Node, 브라우저)
-demo/          브라우저 데모 (Vite) + 데모 영상 녹화 스크립트
+sdk/           @zero-id/sdk: inspectEmail / prove / verify / buildSet (Node, 브라우저)
+  examples/    verifier-server.ts: challenge 발급, 가입, 중복 차단 (의존성 없음)
+demo/          index.html 시나리오 데모, app.html 실제 메일 인증 앱, 영상 녹화 스크립트
 registry/      orgs.json (기관·키), sets.json (카테고리별 Merkle 루트)
 fixtures/      테스트용 DKIM 서명 메일 (가상 기관)
 ```
@@ -134,8 +138,10 @@ npm test           # 공격 테스트 + end-to-end 테스트 (실제 ZK 증명, 
 npx tsx scripts/real-mail.ts a.eml  # 실제 메일로 파이프라인 검증
 npm run registry   # DNS에서 기관 DKIM 키 갱신 + 집합 루트 재계산
 
+ZERO_REGISTRY=../registry/orgs.json npx tsx examples/verifier-server.ts   # 검증 서버 :8787
+
 cd ../demo && npm install
-npm run dev                                       # http://localhost:5173
+npm run dev        # http://localhost:5173 (시나리오 데모), /app.html (내 메일로 인증)
 node scripts/record.mjs video && node scripts/make-video.mjs video   # 데모 영상
 ```
 
@@ -147,11 +153,15 @@ node scripts/record.mjs video && node scripts/make-video.mjs video   # 데모 �
 - [x] ESP 키 차단
 - [x] 자체 보안 리뷰 (취약점 8건 수정), 세션 바인딩, 익명 모드, 레지스트리 강화
 - [x] 실제 운영 메일(iCloud, Outlook/M365)로 회로 검증
+- [x] 실제 메일 인증 웹 앱, inspectEmail, 검증 서버 예제, npm 패키지 구성 (설치 테스트 통과)
+- [x] 셀렉터 탐색 확장 (국내 그룹웨어), 대량 발송 셀렉터 차단
 - [ ] 실제 한국 기관 메일로 레지스트리 검증, 공공기관 셀렉터 수집
 - [ ] 외부 보안 감사
-- [ ] `.eml` 없는 흐름 (Gmail/Outlook API, 브라우저 안에서만)
+- [ ] `.eml` 없는 흐름 (Gmail/Outlook API, 브라우저 안에서만, OAuth 클라이언트 필요)
+- [ ] npm 배포
 - [x] 회로 2^18 → 2^17 (증명 약 1.6~2배 빠름)
-- [ ] 최신 bb 업그레이드, 네이티브 앱 프로버 (WASM 대비 약 2배)
+- [~] Noir 1.1 / bb 5.3 이식: 회로는 완료(`noir-1.1-migration` 브랜치, 10.8만 게이트, zkemail 의존 제거). 브라우저(WASM) 증명 시간이 그대로라 보류
+- [ ] 네이티브 앱 프로버 (WASM 대비 약 2배)
 - [ ] OPRF 기반 nullifier (중복 방지와 역추적 불가를 함께, 신뢰 서버 필요)
 - [ ] 온체인 검증기, 성인 인증(전자여권 NFC), 정부24 전자증명서
 
