@@ -1,6 +1,6 @@
 use std::hash::pedersen_hash;
-use std::hash::poseidon2::Poseidon2;
-use zkemail::Sequence;
+use poseidon::poseidon2::Poseidon2;
+use zero_dkim::Sequence;
 
 pub global MAX_EMAIL_HEADER_LENGTH: u32 = 768;
 pub global MAX_DOMAIN_LENGTH: u32 = 64;
@@ -65,17 +65,17 @@ pub fn email_claim<let KEY_LIMBS: u32>(
 
     let domain_len = len - at_index - 1;
     assert(domain_len <= MAX_DOMAIN_LENGTH, "Domain too long");
-    let mut domain: BoundedVec<u8, MAX_DOMAIN_LENGTH> = BoundedVec::new();
+    let mut domain_bytes: [u8; MAX_DOMAIN_LENGTH] = [0; MAX_DOMAIN_LENGTH];
     let mut domain_limbs: [Field; DOMAIN_LIMBS] = [0; DOMAIN_LIMBS];
     for i in 0..MAX_DOMAIN_LENGTH {
         let c = if i < domain_len { lower[at_index + 1 + i] } else { 0 };
-        domain.set_unchecked(i, c);
+        domain_bytes[i] = c;
         // fixed-width packing (zero padded): limb j holds bytes [31j, 31j+31)
         if i < DOMAIN_LIMBS * 31 {
             domain_limbs[i / 31] = domain_limbs[i / 31] * 256 + c as Field;
         }
     }
-    domain.len = domain_len;
+    let domain: BoundedVec<u8, MAX_DOMAIN_LENGTH> = BoundedVec::from_parts(domain_bytes, domain_len);
 
     // registry membership: leaf binds the DKIM key to the exact domain it may sign for,
     // and to the circuit size (a 1024-bit key zero-padded into the 2048 circuit would hash differently
@@ -183,10 +183,10 @@ fn from_address(
 }
 
 fn merkle_root(leaf: Field, index: Field, path: [Field; REGISTRY_DEPTH]) -> Field {
-    let bits: [u1; REGISTRY_DEPTH] = index.to_le_bits();
+    let bits: [bool; REGISTRY_DEPTH] = index.to_le_bits();
     let mut node = leaf;
     for i in 0..REGISTRY_DEPTH {
-        node = if bits[i] == 1 {
+        node = if bits[i] {
             Poseidon2::hash([path[i], node], 2)
         } else {
             Poseidon2::hash([node, path[i]], 2)

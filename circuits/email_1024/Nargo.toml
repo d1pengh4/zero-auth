@@ -5,5 +5,5 @@ authors = ["ZERO"]
 compiler_version = ">=1.0.0"
 
 [dependencies]
-zkemail = { tag = "v2.0.0", git = "https://github.com/zkemail/zkemail.nr", directory = "lib" }
+zero_dkim = { path = "../dkim" }
 zero_core = { path = "../core" }
