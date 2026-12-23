@@ -12,6 +12,7 @@
  *
  *   npm run registry               # probe all organizations in registry/orgs.json
  *   npm run registry -- snu.ac.kr  # probe one domain
+ *   (run scripts/discover-selectors.ts first to find non-standard selector names)
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolveCname, resolveTxt } from "node:dns/promises";
@@ -30,6 +31,10 @@ const today = new Date().toISOString().slice(0, 10);
 const ESP = /sendgrid|mailgun|amazonses|mandrillapp|mcsv\.net|mailchimp|sparkpost|postmark|sendinblue|brevo|hubspot|exacttarget|salesforce|klaviyo|zendesk|freshdesk|mailjet|braze|customer\.io|iterable|stibee|marketo|pardot|qualtrics/i;
 
 type Probe = { esp: string } | { revoked: true } | { pem: string; bits: number } | { conflict: string[] } | undefined;
+
+// Selector names that conventionally belong to bulk/marketing systems even without an ESP CNAME
+// (Mailchimp's k2/k3, self-hosted "EMS" mass-mail servers, newsletters).
+const BULK_SELECTOR = /^(k[23]|ems|ems\d+|newsletter|news|marketing|mkt|bulk|campaign|promo|edm|mass)$/i;
 
 async function doh(server: string, name: string): Promise<string[] | undefined> {
   try {
@@ -80,7 +85,11 @@ async function probe(domain: string, selector: string): Promise<Probe> {
 for (const uni of registry) {
   if (only && uni.domain !== only && uni.category !== only) continue;
   const found: string[] = [];
-  for (const selector of SELECTORS) {
+  for (const selector of [...new Set([...SELECTORS, ...((uni as { selectors?: string[] }).selectors ?? [])])]) {
+    if (BULK_SELECTOR.test(selector)) {
+      found.push(`${selector}(bulk✗)`);
+      continue;
+    }
     const key = await probe(uni.domain, selector);
     if (!key) continue;
     if ("esp" in key) {

@@ -1,26 +1,26 @@
 {
   "university": {
-    "root": "0x2bd0402e7bea2078e64c41d792b87e2dc8fd83bf6b36ce378537a84a24cdf9d2",
-    "organizations": 25,
-    "keys": 33,
+    "root": "0x0fc4a382ac1decfdcd8bb620dda2dddaaf9634408bcb7258a23cdbbf23d1883f",
+    "organizations": 28,
+    "keys": 37,
     "updated": "2026-12-23"
   },
   "company": {
-    "root": "0x0b336ad14fc4264d330cfae90aae6d5140c363291402495fd12235ee7efe2b56",
-    "organizations": 11,
-    "keys": 21,
+    "root": "0x2ddc6bc957cecc54580991b6720cd1220d62139e1f162af825bfa0683441af2c",
+    "organizations": 12,
+    "keys": 22,
     "updated": "2026-12-23"
   },
   "public": {
-    "root": "0x0221ef84d8198b41a28f6fbfec983719f6304e1c71fcecd6994b51b5601b6866",
-    "organizations": 0,
-    "keys": 0,
+    "root": "0x1ae9461084b5c6df79b0d0aba44299fe1fcfa0ab5b5e2b714f096e6d0b471500",
+    "organizations": 1,
+    "keys": 1,
     "updated": "2026-12-23"
   },
   "hospital": {
-    "root": "0x2bd6adcff2db0ba6c06f954b50f5ff1a51d4776cf622adc800eeb2d3a44335af",
-    "organizations": 3,
-    "keys": 3,
+    "root": "0x2839a8f216e0b67921445727cd0f7844d55a9793fab2b6b67e327bde91ae55e4",
+    "organizations": 4,
+    "keys": 4,
     "updated": "2026-12-23"
   }
 }

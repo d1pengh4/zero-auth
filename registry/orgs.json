@@ -24,7 +24,18 @@
     "domain": "kaist.ac.kr",
     "name": "KAIST",
     "category": "university",
-    "keys": []
+    "keys": [
+      {
+        "selector": "dooray",
+        "bits": 2048,
+        "keyHash": "0x239b8fd16978a47945d329afa411ac2fa30442d0daa243a31cb14147e95bef97",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "dooray"
+    ]
   },
   {
     "domain": "postech.ac.kr",
@@ -35,6 +46,13 @@
         "selector": "selector1",
         "bits": 2048,
         "keyHash": "0x08178f1bf279b50457dbb0a7d9b953a86c910094f15a0e36073ab5e00e9fcde3",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      },
+      {
+        "selector": "selector2",
+        "bits": 2048,
+        "keyHash": "0x247acb43bba57a4d58e5747b9110c9003ad5f2140b3e38c236748f69464ee6c1",
         "firstSeen": "2026-12-23",
         "lastSeen": "2026-12-23"
       }
@@ -107,13 +125,35 @@
     "domain": "hanyang.ac.kr",
     "name": "한양대학교",
     "category": "university",
-    "keys": []
+    "keys": [
+      {
+        "selector": "hiworks",
+        "bits": 1024,
+        "keyHash": "0x0a2b6c59ca679660992f3be999e56e4507873841c168223dda7901d6ef310e16",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "hiworks"
+    ]
   },
   {
     "domain": "sogang.ac.kr",
     "name": "서강대학교",
     "category": "university",
-    "keys": []
+    "keys": [
+      {
+        "selector": "spam",
+        "bits": 1024,
+        "keyHash": "0x26eeb3fe05fff9766fda877abcf32697c3bd6a37d7fda17321030644aa3010e0",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "spam"
+    ]
   },
   {
     "domain": "cau.ac.kr",
@@ -499,7 +539,11 @@
     "domain": "samsung.com",
     "name": "삼성전자",
     "category": "company",
-    "keys": []
+    "keys": [],
+    "selectors": [
+      "k2",
+      "k3"
+    ]
   },
   {
     "domain": "sk.com",
@@ -517,7 +561,14 @@
     "domain": "lge.com",
     "name": "LG전자",
     "category": "company",
-    "keys": []
+    "keys": [],
+    "selectors": [
+      "s1",
+      "s2",
+      "k2",
+      "k3",
+      "dk"
+    ]
   },
   {
     "domain": "lgcns.com",
@@ -556,7 +607,20 @@
     "domain": "navercorp.com",
     "name": "네이버",
     "category": "company",
-    "keys": []
+    "keys": [
+      {
+        "selector": "works",
+        "bits": 2048,
+        "keyHash": "0x06226d7592adb6810373695246088263aaf66d710ac7bd2613ece08df46ab0cd",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "k2",
+      "k3",
+      "works"
+    ]
   },
   {
     "domain": "kakaocorp.com",
@@ -645,7 +709,11 @@
     "domain": "nexon.co.kr",
     "name": "넥슨",
     "category": "company",
-    "keys": []
+    "keys": [],
+    "selectors": [
+      "s1",
+      "s2"
+    ]
   },
   {
     "domain": "ncsoft.com",
@@ -741,7 +809,11 @@
     "domain": "lotte.net",
     "name": "롯데",
     "category": "company",
-    "keys": []
+    "keys": [],
+    "selectors": [
+      "s1",
+      "s2"
+    ]
   },
   {
     "domain": "cj.net",
@@ -781,7 +853,10 @@
     "domain": "shinhan.com",
     "name": "신한",
     "category": "company",
-    "keys": []
+    "keys": [],
+    "selectors": [
+      "ems"
+    ]
   },
   {
     "domain": "daangn.com",
@@ -843,7 +918,18 @@
     "domain": "kosaf.go.kr",
     "name": "한국장학재단",
     "category": "public",
-    "keys": []
+    "keys": [
+      {
+        "selector": "spam",
+        "bits": 1024,
+        "keyHash": "0x2317d92e08cf369ffd2a9b6f7c51d4682c7e1ce9eb350958db9d349a376483c3",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "spam"
+    ]
   },
   {
     "domain": "snuh.org",
@@ -897,6 +983,17 @@
     "domain": "cmcnu.or.kr",
     "name": "가톨릭중앙의료원",
     "category": "hospital",
-    "keys": []
+    "keys": [
+      {
+        "selector": "naverworks",
+        "bits": 2048,
+        "keyHash": "0x206820f12a12ad474a1b39e1c26814b2a65b7549581dcf4962ae6086339739e1",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "naverworks"
+    ]
   }
 ]
