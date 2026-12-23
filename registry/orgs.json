@@ -7,15 +7,13 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x2e2e58407c397edd2bbff4fa425713b477f4f81b2b3788226b5d37108759f44e",
-        "redcHash": "0x2d9848be54d704c6e4b81bf7cfc9f2104ecaa8bb13f8c59938bcda1148d629a7",
+        "keyHash": "0x00fa325526234557583459d7d93e1bc059875973b3c9f14a2600c76dcfa169b3",
         "seen": "2026-12-23"
       },
       {
         "selector": "smtp",
         "bits": 1024,
-        "modulusHash": "0x1f54257e3911ab94682ea8e5369f122dc4055a1655a4eaa8aace4d48a9158abf",
-        "redcHash": "0x1036b9a33ffa7648c6eb628e55b2aa1ed9db3333ee26896fe71a103bab49a8a7",
+        "keyHash": "0x0b782ebfa3bc5c08d5763ba57410b37073dba77c6b2aefdfc307b2997756817e",
         "seen": "2026-12-23"
       }
     ]
@@ -34,15 +32,13 @@
       {
         "selector": "selector1",
         "bits": 2048,
-        "modulusHash": "0x0f50d3e705ee7d48afa0b24eda05e12cdb2175f0a39aaf51c05fa1a4dea9e377",
-        "redcHash": "0x22aa47cf1deb0c825e8efc7ae5f0e8bcaf274b8cf4db3d606ac86fef0db10443",
+        "keyHash": "0x08178f1bf279b50457dbb0a7d9b953a86c910094f15a0e36073ab5e00e9fcde3",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector2",
         "bits": 2048,
-        "modulusHash": "0x1d835c1ab374b72337a2345f72166969b7d1e8338ad3f7489188dbe679638577",
-        "redcHash": "0x1b0b1e6efc2949614ff0ced19f772a3e75f914a27514c9dd6a68380305ba7452",
+        "keyHash": "0x247acb43bba57a4d58e5747b9110c9003ad5f2140b3e38c236748f69464ee6c1",
         "seen": "2026-12-23"
       }
     ]
@@ -55,15 +51,13 @@
       {
         "selector": "google",
         "bits": 2048,
-        "modulusHash": "0x2913e1806f850071925f3c3866d03f7b5c7a4c5dc7130717958fe60cfda939ce",
-        "redcHash": "0x1eb42e2a57990e37d84438208672732dba5fa67be90f895dd1e94e5235e4b526",
+        "keyHash": "0x1b6beb0479cd7cba060ad48c1b669a6f83016534303e22d42f6aaf87f6d28e6c",
         "seen": "2026-12-23"
       },
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x246edf79451398086155f84128336fef9e37f6f7a113ada71749ded11a9b8b4b",
-        "redcHash": "0x025ce22ab5a7749bd01f1b864c952361ac65f11b70338ad4365d9b18851d379a",
+        "keyHash": "0x0345daebf735f6d31ef101fae14525002636245eee50cdc45338ba95581393dc",
         "seen": "2026-12-23"
       }
     ]
@@ -76,15 +70,13 @@
       {
         "selector": "google",
         "bits": 2048,
-        "modulusHash": "0x2fde9e3280ea94e02e2be25a1e85927d40a068084076613dba55635b45b9e873",
-        "redcHash": "0x2531da243735cc3c7e39e12499c5b81feec1c2210774de2ac2c074e3af3ee15b",
+        "keyHash": "0x2402e13577eb6ab3a0393d35f390229bbcf226705f3ece1c23feb88f657c52bd",
         "seen": "2026-12-23"
       },
       {
         "selector": "mail",
         "bits": 1024,
-        "modulusHash": "0x275c9a853e20ab470e0f368d21c3d557b92907f0dd846ac6e92f30206c1de174",
-        "redcHash": "0x131f5687c3bb5c5fa1851ddb07604abed8b7360fe952004794f8c5504cbab52e",
+        "keyHash": "0x213e37578fb8bad6507c5aed6e475cc1a5bde05f4197aec5fb159359086a0074",
         "seen": "2026-12-23"
       }
     ]
@@ -97,15 +89,13 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x279321cde16a45616d0178285f83e2e858128f1c93efffc2265004171dba9db6",
-        "redcHash": "0x1cc585e41f1694f0fa82bab28cdd34ca36f730a7c70d213b72d7604db573aad8",
+        "keyHash": "0x0b58d2dffb188f155eb2c5ea504c9b6fadb65e7526ab5c439ed3500f9ee1001f",
         "seen": "2026-12-23"
       },
       {
         "selector": "smtp",
         "bits": 2048,
-        "modulusHash": "0x2a9747bfce8ad1e5e2bbcf5c43a2292526e90fe829ee954dad6fec29a0d02eb3",
-        "redcHash": "0x2bf59f02cb427ead021dbdbd36701ba1cf14e3cbeb006808417c748103ae87f6",
+        "keyHash": "0x1dd6d4e13258deb402ac80370a28a63c9eb1efbf03146dae1977dcb849640d53",
         "seen": "2026-12-23"
       }
     ]
@@ -130,15 +120,13 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x05973312265677a14c9ca375a42c54e74a7970d0fb017008f3a55f8e0d4d67f9",
-        "redcHash": "0x1d893127d2abcead7e1a09288c9cf9c48b6d3cef4ce8055c570491e8f7e09a09",
+        "keyHash": "0x0a59b7be47e6d2de633398d88d732b8e11626e0b9a0b496d2ce29c535b11fe82",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector2",
         "bits": 1024,
-        "modulusHash": "0x25147f4e096a1eeefeb2ebc65ca4211a07387668b044b85b938def7d0a747f61",
-        "redcHash": "0x223a059bac5848dca61ef6afe542367eaba2d2d9b96710b5e82c3e668d32a64f",
+        "keyHash": "0x3047dbc2dbca3603d7250a06bed1e012fc6d4a30646216fb504393fbb7afd066",
         "seen": "2026-12-23"
       }
     ]
@@ -151,8 +139,7 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x1e917f2fe6130a3415b00b193f94f715ae078241190891e06d5c5cd45daa2b35",
-        "redcHash": "0x2091d143c47627e563d96d2c6c0a68a43db12b1b67cf84998393b7bef8ff0716",
+        "keyHash": "0x11251cec87a8c92c1d9e9075be6d4cdef10b20094b9eff86bda8d23ad8cd516c",
         "seen": "2026-12-23"
       }
     ]
@@ -165,8 +152,7 @@
       {
         "selector": "google",
         "bits": 2048,
-        "modulusHash": "0x1b58611d6760ed68fea92e0336c8bac09d7f60c0300e6e68299e0ff5f49e336c",
-        "redcHash": "0x2ba92e858bff22c08db7264749b6702e011b1fffad2a3891bf34e4f334a04c17",
+        "keyHash": "0x1b515a9288bce7dc0c0ba9bb9d82ff84f0590b53ce817836e169593cf973e2f8",
         "seen": "2026-12-23"
       }
     ]
@@ -179,8 +165,7 @@
       {
         "selector": "default",
         "bits": 1024,
-        "modulusHash": "0x2b66538f9803c19300eb9f9d4f82c373a9dc8d5145ceacffc76ce9d7a0bb6669",
-        "redcHash": "0x0d664ac2113ea11ad672715b12e93146b076963c104369fba86b669b86185e8c",
+        "keyHash": "0x223f129c757cb9c55699669962f66a5e907b0cbc224794cc8837c5c6147d1707",
         "seen": "2026-12-23"
       }
     ]
@@ -205,15 +190,13 @@
       {
         "selector": "selector2",
         "bits": 1024,
-        "modulusHash": "0x068fe7cff11632fbdc79c6f79ea8defc80527dcc487918b94faccb785cc03697",
-        "redcHash": "0x2051825eea07aecca933c215437ab8c0f01f7e72b74826c22efd5137abeb0f5c",
+        "keyHash": "0x09adc953f4ba883a0bc5c2b759c1d19db451cb8ac3216164585ec0a7abf55837",
         "seen": "2026-12-23"
       },
       {
         "selector": "mail",
         "bits": 1024,
-        "modulusHash": "0x2dd12956708ad60f9ee2267f62d04ac67dbafe164f5f86c37601c89ec5acf252",
-        "redcHash": "0x0c361a473d93ddc679e98cef73c6368e7693e63cf6c21c7462e2e3d2842c1b73",
+        "keyHash": "0x29d00e4b34172b0ca8a5cc84d1d19fd98af0ff042e2b1b955df244854f7ca72b",
         "seen": "2026-12-23"
       }
     ]
@@ -226,8 +209,7 @@
       {
         "selector": "default",
         "bits": 1024,
-        "modulusHash": "0x20b3836b4d13eab7169f5ef055de924758b1efd7d6526c73fd58e470308a3359",
-        "redcHash": "0x0f8da861fca99f610f424d1564ea9c89a5c6e409370d8348a7e95ef9d3b45398",
+        "keyHash": "0x0b4a267e432ba10a8b468f460d8a377934d190e5bc3ea8d6ffc22788f68623b8",
         "seen": "2026-12-23"
       }
     ]
@@ -240,8 +222,7 @@
       {
         "selector": "google",
         "bits": 2048,
-        "modulusHash": "0x167a5d041e725ccde382e5d89e7ff9e989495e9e4fed55d12afef9c088f8ebb5",
-        "redcHash": "0x2e589f0e7dc82ba8369cc4c1b866f7ea89d799153d2303eff4f09d3d570cdeee",
+        "keyHash": "0x04785a6125dd84d92a09c49731bb9e01e1fbdfaf3a3376872ec3523c40afc343",
         "seen": "2026-12-23"
       }
     ]
@@ -254,15 +235,13 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x13feee7ef2b669d5d60694a47eb0e27bd7b562bfc0ee14a68c61424835ccda76",
-        "redcHash": "0x0b957a7a77213c09af89b812a28e0dd5cc89c9dd0d383c6a17d009f36d6c2738",
+        "keyHash": "0x1987877b30f27e34fc60a6fc6966c19a99df3ff1b7ce83fa39583ddb5878b538",
         "seen": "2026-12-23"
       },
       {
         "selector": "default",
         "bits": 1024,
-        "modulusHash": "0x2daf409cadb007f2860fa53f1499bf339265f94b34bcd75cae1a99038a50b3ee",
-        "redcHash": "0x131ebc1dc935d446a925b1f4c80f7d570caa5b8d6b7b36532d8e997af1b10651",
+        "keyHash": "0x2c638cf56084b55454ca8db0d03342fb1c267b84277e7fc26e5bff6fd5319726",
         "seen": "2026-12-23"
       }
     ]
@@ -275,8 +254,7 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x04113fb92e89a30bb2205bb8b80d8b0e2f22b51ca05051450f66eb05c0a4c5d8",
-        "redcHash": "0x2aed59217b59578a717ea560aa7c66e870b3a990a6dbbc46bfef988b0b9f6dca",
+        "keyHash": "0x1ffa8b967f9003557bb8536977be5ebebd0127cfd3b29297600e12997048deb6",
         "seen": "2026-12-23"
       }
     ]
@@ -301,15 +279,13 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x18573b15f1461789c4c3f1c603ec12e6c0ce9f31832382892fe20d0cfda13966",
-        "redcHash": "0x0826f99f337b602b2f05a74b73cecfd047273eb1e2ed8c08189572402de3807e",
+        "keyHash": "0x0bf4887c79654502253ce5c2fbcc3771c37879ccc2d7ea118a68bda8e4745eab",
         "seen": "2026-12-23"
       },
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x172544f575d5f6c459044706a62d73e904700d2d86b73a337f85bb93c5859567",
-        "redcHash": "0x0a401b433e1f601b7e2c65b5e04e34f623aadabb92abb7267595ce8fd8ab5824",
+        "keyHash": "0x09c7b55c1634ab60eaeabd3b029904d99ba99944218fe999d145370ab7b38ef7",
         "seen": "2026-12-23"
       }
     ]
@@ -322,8 +298,7 @@
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x22a52f5e92adb3da4423e6059f45f94e9489926d166efa93641ab408e6790cd3",
-        "redcHash": "0x16bfc19011af6286ad90db986878707eb2110830971ccb5b6970b054b1f2f60c",
+        "keyHash": "0x11b53bb50e6614a6279afab4c2c54d51b5a846bfd65be28d081f44ac1c0a793b",
         "seen": "2026-12-23"
       }
     ]
@@ -336,8 +311,7 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x22c3ca3ab62b2d0f866bbf5dc89bdfaa61738f7246c18069b3bac572b6663262",
-        "redcHash": "0x09f00087bc448cf9bc85db59460109ccb5753608a9c9ae8c815310fb989f77d5",
+        "keyHash": "0x2480aa480724faf6ce92eafce168ea89d880979947d5127317a33a2d8ebaf6eb",
         "seen": "2026-12-23"
       }
     ]
@@ -350,8 +324,7 @@
       {
         "selector": "mail",
         "bits": 1024,
-        "modulusHash": "0x187aed6bbff1c483daf633c1828d1a0a6ceb95a095841c4dcd401c38c585c0eb",
-        "redcHash": "0x1a297b66a8dda8995ddcc2c904a1c5cb031ea51393ea0d33cef3908c8b1ae5a1",
+        "keyHash": "0x267c56f15d3c6da6fe74f3f7c79c554a2bd10c587abad6538c8e1b9e07d3f397",
         "seen": "2026-12-23"
       }
     ]
@@ -364,8 +337,7 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x1c958ecc247548e8056a1d242cb27710349a174abae57cec3a24d1e7ef71f33d",
-        "redcHash": "0x08177df371e3c05308cfbbf3456717e6999dcbe13bf4c6f97082fa3762280a51",
+        "keyHash": "0x20780600cab020eef9d0df559e344633d139dc7471cb8f571eec50f98d2ad6c5",
         "seen": "2026-12-23"
       }
     ]
@@ -402,8 +374,7 @@
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x14e8936b6f34019d33a4fab54f87bb37eaa6b33204effd1cd4081fdf5fa49621",
-        "redcHash": "0x0c434c11a44699d65ff1f0a8bdab1204f37523b64e01fb6e29a3d99f6f8ffb55",
+        "keyHash": "0x07c2afcf48010b216d2ef4974cdce529ca07580a19e08cd8945be11ff133074c",
         "seen": "2026-12-23"
       }
     ]
@@ -416,8 +387,7 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x01565a9e342c35d21829862c3148d48c98bf17c173c55ffbf83abdd9c6816645",
-        "redcHash": "0x2679ec140fc073f11aec18b10294bf7ee354430f9e6b7b1173415018638e8b83",
+        "keyHash": "0x228eb8dcd59f8197262b6f25c4f89b53ad8ffe40c7535bb993b72b33dfa80a5d",
         "seen": "2026-12-23"
       }
     ]
@@ -442,8 +412,7 @@
       {
         "selector": "default",
         "bits": 1024,
-        "modulusHash": "0x28d9d423104b8e63cf7272149762944eee22bb62304cb2a8231c54340860edca",
-        "redcHash": "0x04eed30f32de0046b6bf875c63c09f5c8e7a7494ba9879b12f95ed74b461004c",
+        "keyHash": "0x1d6c5353a34c291eb2660afd92fd1ebd0c0c38197afd2d2af5ed1d44bc377cf1",
         "seen": "2026-12-23"
       }
     ]
@@ -462,8 +431,7 @@
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x29667f22c05a2019cb8a224f013e314937e20d96598aa86730636c0d3aa947ff",
-        "redcHash": "0x196d0266e84bad4a45c0944c8424b70dd9332e0f149e657b16602ca03893fcfa",
+        "keyHash": "0x0740fb621549dc09926bb72b53d1a694737b4752c97c1293ebdddc283ab1ddb9",
         "seen": "2026-12-23"
       }
     ]
@@ -476,8 +444,7 @@
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x266dc5c4f3135fa91852aa1342b32b1ed92aa753a4d28b7c23d142b1a60b7a33",
-        "redcHash": "0x1aa4dc287683c4b8826344bf9c9d6ee3f0d96595ac14398d6b1df82f79f97eb3",
+        "keyHash": "0x28543657dd5023a14e764a3e325e5eb8770c5c12b088a833202b1f3ec72e1b63",
         "seen": "2026-12-23"
       }
     ]
@@ -490,8 +457,7 @@
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x1c1800281d31ddfadd8b4966dcef32734456d1b030f6eb1a5462e74e964fba6a",
-        "redcHash": "0x097e129f2c5bf81edab44d158563ebc2a7adf847550ed3fede444f3aaa3be18b",
+        "keyHash": "0x14b999b88535cf36a496432ed00b86056bb2a78851d17eeee86abd94e15f0c26",
         "seen": "2026-12-23"
       }
     ]
@@ -534,15 +500,13 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x0ac57b7c323252883a0bf3ccbdce73fe16fa35495c411c6ee32916c4cfcf7829",
-        "redcHash": "0x21fe472d4dd55ed922c930b79659d3582b90b327a8f7f66a4325eb4dfdc684b6",
+        "keyHash": "0x2d0188eac1f02883428be47784d1cf9c8999ff45f1d32a70cbbd5d1085506944",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector2",
         "bits": 2048,
-        "modulusHash": "0x059d6df620cff069f937aef717bacd2bd7b5a3832e8b5f1cdd2df753eff4e2ad",
-        "redcHash": "0x1593befe699c3ffd13b79459db9ac35b74c359f444664f2395368f8fc77769f6",
+        "keyHash": "0x032449afd1b729f58cdd78b70ba02ac6d41a784761c50384fa339bc969d2b233",
         "seen": "2026-12-23"
       }
     ]
@@ -579,15 +543,13 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x24b3a579c8d664a114237d606a15bf1e4a8312ee3b5b5836269664c2585d89e4",
-        "redcHash": "0x14bbf096338d6cfe52405ef019df9f3f3c0e770d7e8a47b9b85d9e284790150b",
+        "keyHash": "0x02a9bd4847e042a909c472769b856e80ca0bbaa3eaac320cd275448b77ccf3c4",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x14d3a821366644dfe4ddf87793f0b9567da912e2061f620595062d4604272182",
-        "redcHash": "0x2de3804d017459424e61033b9754888b0646b18fc543b0ceea282e6deac5663e",
+        "keyHash": "0x2a63aff79a27f53c1ea0bf82e6c73a483807201c23fe03fb3aef8de50839432b",
         "seen": "2026-12-23"
       }
     ]
@@ -600,22 +562,19 @@
       {
         "selector": "google",
         "bits": 1024,
-        "modulusHash": "0x1bcfdaa218da0b32bb01c3191cd51bb3c7475ecea445e2d5b017907fe50f0008",
-        "redcHash": "0x0e956462ae15ecf97c3e395e35443727d923b6d3769df3c8168d4ad3a5f152f6",
+        "keyHash": "0x18d90cf47176f71b2c26415d3921bd7627c830cc454bcaedd0b28205407fde80",
         "seen": "2026-12-23"
       },
       {
         "selector": "s1",
         "bits": 2048,
-        "modulusHash": "0x0a34eac5ef077f9f492b879f20483f72e8754f22638f17cb11a641d8e7230837",
-        "redcHash": "0x12e5ae23dd0cfa4ba29ab22d49ea46aae8bba3896dc884c0fd8a7b3f9b9c3923",
+        "keyHash": "0x269654dc867de96a171bc03b1d0bfa9e358c82b3130d780c8e5a807530474a6a",
         "seen": "2026-12-23"
       },
       {
         "selector": "s2",
         "bits": 1024,
-        "modulusHash": "0x26ecc152c84d05b338e3a3db6af367a8c614ff50b519b0cca45382877d36d040",
-        "redcHash": "0x1ea07716a694aa6d2721c9ea0c1c626e40b079c2a35d3abfa8f43553b13841c9",
+        "keyHash": "0x103f8988b630a794249f425529626c064bbf4691c0647deee73daa97efaa3a95",
         "seen": "2026-12-23"
       }
     ]
@@ -628,8 +587,7 @@
       {
         "selector": "google",
         "bits": 2048,
-        "modulusHash": "0x180d366c7844722135d1ec346ec42dab793f5a9a226b88c49226fef61f1d6ac1",
-        "redcHash": "0x209f56b73e9018b0241c4b5d23b769f62bac186a219c93a14c915f3abf505d22",
+        "keyHash": "0x0c7aeb6b77f134366209f0dfbea1201aaca196d1b012415c07f676a3c5be6f8d",
         "seen": "2026-12-23"
       }
     ]
@@ -642,8 +600,7 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x21657739abe7ac96f6126ec472aab8bfe470e04f05a3125fecd8295a6bd86cc0",
-        "redcHash": "0x1f5506a56491cf2c552ce432eb77bc2da52e256bd66055428c91d4ec98e43dd8",
+        "keyHash": "0x28d4ae2a1434bf1a6d646654a72e7a390a47af5ef79fd7dc613c333a85701933",
         "seen": "2026-12-23"
       }
     ]
@@ -662,22 +619,19 @@
       {
         "selector": "google",
         "bits": 2048,
-        "modulusHash": "0x25fb75b32132b58e761ea02e176f776ad5b063f97d68b4b264affc563ef3a5dc",
-        "redcHash": "0x017c0475e1404055a576ad411d67f8813d20077ee62d9bffe8daf7cf71d6819f",
+        "keyHash": "0x26c7c46c5ad7a1cb8d4a246b3a33625d30a261cb0b169cae1a668ec79aab8305",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x21c595f62dd61471624dd81e65668633dd47a5cd6574084af42ce7e8b1096e2c",
-        "redcHash": "0x24fa8b531ed24422e613952a33220e3632260abecb9703610c4e479a632ef00a",
+        "keyHash": "0x2750e0d328c60be7a9ccd278d808adfa6cb9239460072539667f5e52118c1b22",
         "seen": "2026-12-23"
       },
       {
         "selector": "k1",
         "bits": 1024,
-        "modulusHash": "0x0dc3b56f77f5f8e5704fa1b94141d060427521ed85aac674b15c48b64ba596b4",
-        "redcHash": "0x1cc49438628de9661a7a037a79904f050277596650f6e8fa6cba5fa8a2701509",
+        "keyHash": "0x0cf72c2c831739f2ab5e77914b7e0eda95b9d00f28e4be5ece083e21f1ce7c68",
         "seen": "2026-12-23"
       }
     ]
@@ -690,15 +644,13 @@
       {
         "selector": "selector1",
         "bits": 2048,
-        "modulusHash": "0x1aa8f41eacbde11939c3c463c3cd95d6d3fdbcf9a9f0acd4a83d2e0cf35dfd90",
-        "redcHash": "0x25026b1b265e0cbacc8464cf8b3a089351dd5fc5c26f3b5194713bfd2a28396c",
+        "keyHash": "0x19068a314b4ab6df2c6e5e3e5e595bfdffc9938518023e82b71ca55efa08b71b",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector2",
         "bits": 2048,
-        "modulusHash": "0x0ce5e7731f97cf81e2d0d746baf873ddd3f589a3bf7b74d0d32efac6ed9857c3",
-        "redcHash": "0x2f61d7763610404e2ce1327c1ffbe0818394ba228a6c6a952fbd4cdbe26e27c3",
+        "keyHash": "0x27249a2d540c96a1219b4d01334236e20af2bc9361e96b0e63aa025f5d629718",
         "seen": "2026-12-23"
       }
     ]
@@ -717,8 +669,7 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x0b3f2c09601323927c047c55c40b9ff7328bc1d00e7134eb855450b33d1785d9",
-        "redcHash": "0x0b80243840a1e07b6830c235c42afe237cb761b378f77c1813937c171d3d49f1",
+        "keyHash": "0x067966d119346feface08e9c5e2a6b797a500b5f9b3caadead923dcc6d119f47",
         "seen": "2026-12-23"
       }
     ]
@@ -731,15 +682,13 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x0ef9fb431fc58f9d6fe138b7f3b7d94209606d3653d461e5aa07869eee6c8d9a",
-        "redcHash": "0x0d2eadcb41953efbd2174cb20ec3c8d978650d7784f2729d875e81ce6cd764fe",
+        "keyHash": "0x187e18fa18345fd8bc6c571320cce44b5ca6a38439a6d02e46b3f4c04696b07e",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector2",
         "bits": 1024,
-        "modulusHash": "0x12562c80e96442f182d44266ad211b50e7f2bba1e1cbf25cba49bf9f44a98e4b",
-        "redcHash": "0x203487804a6b7c488e0f9d0158be7172863375b0d1492fd7c917bff4349c321e",
+        "keyHash": "0x2468b94bb0c8afd19717a2d0490d057c1b2df4d01752e71acc3379e694ce3052",
         "seen": "2026-12-23"
       }
     ]
@@ -758,22 +707,19 @@
       {
         "selector": "selector1",
         "bits": 1024,
-        "modulusHash": "0x113e07003602b83ee83e32e3037c75ca6d7d22e7c5a88663f3902abe54a5c78b",
-        "redcHash": "0x085259c966f15da2f4a348370c50591c165e2b86f70a9575a52a2abcfb7264b5",
+        "keyHash": "0x29e89adf144bfc9c2229957adb01d1bd03a5453b6a235d182f5631fbfc165530",
         "seen": "2026-12-23"
       },
       {
         "selector": "selector2",
         "bits": 1024,
-        "modulusHash": "0x04a1710223bc77d3e2c14174536e7c91e226a4dea873af1225d5453f177acec6",
-        "redcHash": "0x07a1c5018820fe97485a147f0550e6f70cbe73a2098127509b78146e7a18ff4d",
+        "keyHash": "0x01aa2e9b023df4d47c0fa266e98bdb484c0da600330478b05883bc51045debd4",
         "seen": "2026-12-23"
       },
       {
         "selector": "mail",
         "bits": 1024,
-        "modulusHash": "0x2dd12956708ad60f9ee2267f62d04ac67dbafe164f5f86c37601c89ec5acf252",
-        "redcHash": "0x0c361a473d93ddc679e98cef73c6368e7693e63cf6c21c7462e2e3d2842c1b73",
+        "keyHash": "0x29d00e4b34172b0ca8a5cc84d1d19fd98af0ff042e2b1b955df244854f7ca72b",
         "seen": "2026-12-23"
       }
     ]
@@ -798,8 +744,7 @@
       {
         "selector": "google",
         "bits": 2048,
-        "modulusHash": "0x0c66f12d598c9b5822688a32e7b2d5868be0975d0174a89cf3a47846cb93f1ca",
-        "redcHash": "0x288e8aae9565e0e7a41db32ab61d79d0291a0e612557c1b7eff29a1dc79b2988",
+        "keyHash": "0x24c5c87b59cc8b8a776915e5c89a37c4d678f7acb0b9fc570ead740a9e950d0b",
         "seen": "2026-12-23"
       }
     ]
@@ -860,8 +805,7 @@
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x13e6c4ed8866d6a611f41bfe5eab7f8a8e7300f6e91162e33483540de7dcd981",
-        "redcHash": "0x066899f796b6660104ed1aec6c6306e95d4f089bcdf628577c91e52dd7aba634",
+        "keyHash": "0x2e022e19cdd5c09662b1255b43d13c24cde9c1c23027d1840b6688629d0bd631",
         "seen": "2026-12-23"
       }
     ]
@@ -874,8 +818,7 @@
       {
         "selector": "default",
         "bits": 1024,
-        "modulusHash": "0x1bca67a65fa68eef775cd7a7d03e8d791419555a849a9f0c97d7986dce408ce2",
-        "redcHash": "0x27a49c3fa2e9a52f5469a78b59f2d6c6cb60061416802591df646c50f8ff1a7a",
+        "keyHash": "0x13fb547ed82a5baffcb0561a2947177fb0130ea99f1728cd86ac774ad1a74781",
         "seen": "2026-12-23"
       }
     ]
@@ -894,8 +837,7 @@
       {
         "selector": "dkim1",
         "bits": 1024,
-        "modulusHash": "0x00462bf0a4a123585dfda9f9102c3371adcf1b016208435d0bec89e3d98729d8",
-        "redcHash": "0x012049b084618bb4bd34cd6ee501520241f3e50b6ae52f3e76b0d54bc4737f52",
+        "keyHash": "0x14e98c4dfd911542b438d4dc4092d220b04c773f2c8b12c3f303d119b662cf4f",
         "seen": "2026-12-23"
       }
     ]
