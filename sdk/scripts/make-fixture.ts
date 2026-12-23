@@ -28,10 +28,10 @@ const orgs = {
 } as const;
 type Org = (typeof orgs)[keyof typeof orgs];
 
-async function signed(org: Org, from: string, subject: string, signTime = new Date(NOW)) {
+async function signed(org: Org, from: string, subject: string, signTime = new Date(NOW), to = "verify@zero.id") {
   const message = [
     `From: Hong Gildong <${from}>`,
-    `To: verify@zero.id`,
+    `To: ${to}`,
     `Subject: ${subject}`,
     `Date: ${signTime.toUTCString()}`,
     `Message-ID: <${Math.random().toString(36).slice(2)}@${org.domain}>`,
@@ -60,6 +60,9 @@ await w("student-1024.eml", signed(orgs.uni1024, "gildong@test.ac.kr", "legacy k
 await w("student-old.eml", signed(orgs.uni, "gildong@test.ac.kr", "two years ago", new Date(NOW - 730 * 86400_000)));
 // attacker-controlled subject that looks like a DKIM timestamp tag
 await w("student-tsubject.eml", signed(orgs.uni, "gildong@test.ac.kr", "hi; t=9999999999; x", new Date(NOW - 730 * 86400_000)));
+// a reply-all style mail whose signed header exceeds the standard circuit (needs the large one)
+const many = Array.from({ length: 24 }, (_, i) => `colleague${i}@test.ac.kr`).join(", ");
+await w("student-long.eml", signed(orgs.uni1024, "gildong@test.ac.kr", "Re: [PATCH v3] long thread", new Date(NOW), many));
 await w("employee.eml", signed(orgs.corp, "younghee@testcorp.co.kr", "work mail"));
 
 const registry: Registry = [];

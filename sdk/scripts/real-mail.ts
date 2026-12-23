@@ -12,7 +12,9 @@ import { DkimVerifier } from "@zk-email/helpers/dist/dkim/dkim-verifier.js";
 import { writeToStream } from "@zk-email/helpers/dist/dkim/tools.js";
 import c1024 from "../circuit/zero_email_1024.json" with { type: "json" };
 import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
-import { buildSet, hashDkimKey, prepareEmailInputs, destroyHasher, type Resolver, type Registry } from "../src/index.js";
+import { buildSet, hashDkimKey, inspectEmail, prepareEmailInputs, destroyHasher, type Resolver, type Registry } from "../src/index.js";
+
+const zeroRegistry: Registry = JSON.parse(readFileSync(new URL("../../registry/orgs.json", import.meta.url), "utf8"));
 
 const resolver: Resolver = async (name, type) => {
   try {
@@ -32,6 +34,7 @@ for (const file of process.argv.slice(2)) {
     const res = v.results.find((r: any) => r.signingDomain?.toLowerCase() === from);
     if (!res || res.status.result !== "pass") throw new Error(`DKIM ${res?.status.comment ?? "no signature for From domain"}`);
     const headerLen = res.status.signature_header.length;
+    const inRegistry = (await inspectEmail(eml, { registry: zeroRegistry, resolver })).matches.map((m) => m.organization);
     const registry: Registry = [{ domain: from, name: from, category: "test", keys: [{ selector: res.selector, ...(await hashDkimKey(res.publicKey.toString())) }] }];
     const set = await buildSet(registry, "test");
     const prep = await prepareEmailInputs(eml, { scope: "real", set, resolver });
@@ -43,7 +46,7 @@ for (const file of process.argv.slice(2)) {
       const r2 = await new Noir(circuit).execute({ ...prep.inputs, min_timestamp: String(prep.signedAt - 1) } as any);
       fresh = `t=${prep.signedAt} freshness OK (${BigInt((r2.returnValue as any)[0]) === root})`;
     }
-    console.log(`✓ ${name}: ${from} ${prep.keyBits}-bit s=${prep.selector}, signed header ${headerLen}B, root match=${root === BigInt(set.root)}, ${fresh}`);
+    console.log(`✓ ${name}: ${from} ${prep.keyBits}-bit s=${prep.selector}, signed header ${headerLen}B, root match=${root === BigInt(set.root)}, ${fresh}, ZERO registry: ${inRegistry.length ? "✓ " + inRegistry.join(",") : "✗ not registered"}`);
   } catch (e) {
     console.log(`✗ ${name}: ${(e as Error).message.slice(0, 160)}`);
   }

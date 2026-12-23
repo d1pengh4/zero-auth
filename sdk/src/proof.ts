@@ -2,6 +2,8 @@ import { Noir, type CompiledCircuit } from "@noir-lang/noir_js";
 import { UltraHonkBackend, BarretenbergVerifier } from "@aztec/bb.js";
 import c1024 from "../circuit/zero_email_1024.json" with { type: "json" };
 import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
+import c1024L from "../circuit/zero_email_1024_large.json" with { type: "json" };
+import c2048L from "../circuit/zero_email_2048_large.json" with { type: "json" };
 import vks from "../circuit/vks.json" with { type: "json" };
 import { prepareEmailInputs, type KeyBits, type PrepareOptions } from "./inputs.js";
 import { scopeToField } from "./scope.js";
@@ -14,6 +16,8 @@ export interface ZeroProof {
   version: 2;
   /** DKIM key size; selects the circuit (also bound inside the registry leaf) */
   keyBits: KeyBits;
+  /** Proven with the large-header circuit (same statement, longer signed header allowed) */
+  large?: boolean;
   proof: string; // base64
   publicInputs: string[];
 }
@@ -55,18 +59,24 @@ export interface VerifiedClaim {
   nullifier?: string;
 }
 
-const CIRCUITS: Record<KeyBits, CompiledCircuit> = { 1024: c1024 as CompiledCircuit, 2048: c2048 as CompiledCircuit };
-const VKS: Record<KeyBits, Uint8Array> = {
-  1024: new Uint8Array(Buffer.from(vks["1024"], "base64")),
-  2048: new Uint8Array(Buffer.from(vks["2048"], "base64")),
+type CircuitId = "1024" | "2048" | "1024-large" | "2048-large";
+const circuitId = (bits: KeyBits, large?: boolean) => `${bits}${large ? "-large" : ""}` as CircuitId;
+const CIRCUITS: Record<CircuitId, CompiledCircuit> = {
+  "1024": c1024 as CompiledCircuit,
+  "2048": c2048 as CompiledCircuit,
+  "1024-large": c1024L as CompiledCircuit,
+  "2048-large": c2048L as CompiledCircuit,
 };
+const VKS = Object.fromEntries(
+  Object.entries(vks).map(([id, b64]) => [id, new Uint8Array(Buffer.from(b64 as string, "base64"))]),
+) as Record<CircuitId, Uint8Array>;
 
-const backends = new Map<KeyBits, UltraHonkBackend>();
+const backends = new Map<CircuitId, UltraHonkBackend>();
 let verifier: BarretenbergVerifier | undefined;
 
-function getBackend(bits: KeyBits, threads?: number) {
-  let b = backends.get(bits);
-  if (!b) backends.set(bits, (b = new UltraHonkBackend(CIRCUITS[bits].bytecode, { threads: threads ?? 4 })));
+function getBackend(id: CircuitId, threads?: number) {
+  let b = backends.get(id);
+  if (!b) backends.set(id, (b = new UltraHonkBackend(CIRCUITS[id].bytecode, { threads: threads ?? 4 })));
   return b;
 }
 
@@ -75,7 +85,8 @@ function getBackend(bits: KeyBits, threads?: number) {
  * picks their .eml. Removes the one-time setup cost (~8s) from the first proof.
  */
 export async function preload(opts: { keyBits?: KeyBits[]; threads?: number } = {}) {
-  await Promise.all((opts.keyBits ?? [1024, 2048]).map((bits) => getBackend(bits as KeyBits, opts.threads).getVerificationKey()));
+  // the standard circuits cover almost every mail; the large ones load on demand
+  await Promise.all((opts.keyBits ?? [1024, 2048]).map((bits) => getBackend(circuitId(bits as KeyBits), opts.threads).getVerificationKey()));
 }
 
 /**
@@ -87,12 +98,13 @@ export async function prove(
   opts: PrepareOptions & { threads?: number; onStep?: (step: "dkim" | "witness" | "proof") => void },
 ): Promise<ZeroProof> {
   opts.onStep?.("dkim");
-  const { inputs, keyBits } = await prepareEmailInputs(rawEmail, opts);
+  const { inputs, keyBits, large } = await prepareEmailInputs(rawEmail, opts);
+  const id = circuitId(keyBits, large);
   opts.onStep?.("witness");
-  const { witness } = await new Noir(CIRCUITS[keyBits]).execute(inputs as any);
+  const { witness } = await new Noir(CIRCUITS[id]).execute(inputs as any);
   opts.onStep?.("proof");
-  const { proof, publicInputs } = await getBackend(keyBits, opts.threads).generateProof(witness);
-  return { version: 2, keyBits, proof: Buffer.from(proof).toString("base64"), publicInputs };
+  const { proof, publicInputs } = await getBackend(id, opts.threads).generateProof(witness);
+  return { version: 2, keyBits, ...(large ? { large } : {}), proof: Buffer.from(proof).toString("base64"), publicInputs };
 }
 
 /**
@@ -133,7 +145,7 @@ export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<Verifie
 
   verifier ??= new BarretenbergVerifier({ threads: 1 });
   const ok = await verifier
-    .verifyUltraHonkProof({ proof: new Uint8Array(Buffer.from(p.proof, "base64")), publicInputs: p.publicInputs }, VKS[p.keyBits])
+    .verifyUltraHonkProof({ proof: new Uint8Array(Buffer.from(p.proof, "base64")), publicInputs: p.publicInputs }, VKS[circuitId(p.keyBits, p.large)])
     .catch(() => false);
   if (!ok) return { valid: false, reason: "Invalid proof" };
 

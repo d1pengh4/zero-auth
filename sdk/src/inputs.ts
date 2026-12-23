@@ -7,7 +7,11 @@ import forge from "node-forge";
 import { scopeToField } from "./scope.js";
 import { hashDkimKey, membership, type Registry, type RegistrySet } from "./registry.js";
 
+/** Signed-header capacity of the standard circuits (2^17 gates) and the large fallback (2^18, ~2x slower). */
 export const MAX_HEADER_LENGTH = 768;
+export const MAX_HEADER_LENGTH_LARGE = 1536;
+/** SHA-256 padding needs 9 bytes after the message */
+const fits = (bytes: number, max: number) => bytes + 9 <= max;
 
 export type KeyBits = 1024 | 2048;
 
@@ -40,6 +44,8 @@ export interface PrepareOptions {
 export interface PreparedEmail {
   inputs: EmailCircuitInput;
   keyBits: KeyBits;
+  /** Uses the large-header circuit */
+  large: boolean;
   domain: string;
   selector: string;
   /** DKIM t= value, if the signer set one */
@@ -54,6 +60,8 @@ export interface EmailInspection {
   keyHash?: string;
   /** Size of the DKIM-signed header data the circuit has to hash */
   signedHeaderBytes: number;
+  /** Needs the large circuit (long To/Cc/References): proving takes about twice as long */
+  large?: boolean;
   /** DKIM t= (unix seconds), if the signer set one; required for freshness proofs */
   signedAt?: number;
   /** Registry entries whose (domain, key) match this mail; empty = key not registered (yet) */
@@ -100,10 +108,11 @@ export async function inspectEmail(
   if (!/(?:^|;)\s*c=relaxed/.test(dkimField)) {
     problems.push("This mail server signs with simple header canonicalization, which is not supported yet");
   }
-  // SHA-256 padding needs 9 bytes; keep the subject short if a mail server signs many headers
-  if (headers.length + 9 > MAX_HEADER_LENGTH) {
-    problems.push(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH - 9}); resend with a short subject`);
+  // long signed headers fall back to the large circuit; beyond that, ask for a shorter mail
+  if (!fits(headers.length, MAX_HEADER_LENGTH_LARGE)) {
+    problems.push(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH_LARGE - 9}); send a new mail to yourself with a short subject`);
   }
+  const large = !fits(headers.length, MAX_HEADER_LENGTH);
   const dkimSeq = getHeaderSequence(headers, "dkim-signature");
   const { value: signedAt } = findTimestamp(headers, dkimSeq);
 
@@ -116,7 +125,7 @@ export async function inspectEmail(
   );
 
   return {
-    domain, selector: result.selector, keyBits, keyHash, signedHeaderBytes: headers.length, signedAt, matches, problems,
+    domain, selector: result.selector, keyBits, keyHash, signedHeaderBytes: headers.length, large, signedAt, matches, problems,
     _dkim: { result, headers, publicKeyPem, dkimSeq },
   };
 }
@@ -151,7 +160,7 @@ export async function prepareEmailInputs(
       format: result.format,
       modulusLength: keyBits,
     },
-    { ignoreBodyHashCheck: true, maxHeadersLength: MAX_HEADER_LENGTH },
+    { ignoreBodyHashCheck: true, maxHeadersLength: info.large ? MAX_HEADER_LENGTH_LARGE : MAX_HEADER_LENGTH },
   );
 
   // zkemail-nr only extracts addresses when the body is checked, so do it here
@@ -187,6 +196,7 @@ export async function prepareEmailInputs(
       min_timestamp: String(minTimestamp),
     },
     keyBits,
+    large: !!info.large,
     domain: fromDomain,
     selector: result.selector,
     signedAt,

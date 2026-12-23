@@ -166,6 +166,16 @@ test("anonymous mode: pseudonym unlinkable to the address, stable per device sec
   assert.equal((await verify(forged, { scope: SCOPE, accept: [universities], allowAnonymous: true })).reason, "Invalid proof");
 });
 
+test("long signed headers (reply-all, long threads) fall back to the large circuit", async () => {
+  const p = await prove(fx("student-long.eml"), { scope: SCOPE, set: universities, resolver });
+  assert.equal(p.large, true);
+  const r = await verify(p, { scope: SCOPE, accept: [universities], registry });
+  assert.equal(r.valid, true, r.reason);
+  assert.equal(r.nullifier, await nullifierOf(proof), "same person, same nullifier, whichever circuit");
+  // claiming the standard circuit for a large proof fails: each circuit has its own verification key
+  assert.equal((await verify({ ...p, large: undefined }, { scope: SCOPE, accept: [universities] })).reason, "Invalid proof");
+});
+
 test("rejects an email whose content was modified after signing", async () => {
   const tampered = fx("student.eml").replace("gildong@test.ac.kr", "imposter@test.ac.kr");
   await assert.rejects(prove(tampered, { scope: SCOPE, set: universities, resolver }), /DKIM verification failed/);

@@ -2,7 +2,10 @@ use std::hash::pedersen_hash;
 use std::hash::poseidon2::Poseidon2;
 use zkemail::Sequence;
 
+/// Standard circuits: signed header <= 768 bytes (a "send to self" mail is ~400). 2^17 gates.
 pub global MAX_EMAIL_HEADER_LENGTH: u32 = 768;
+/// Large circuits for long signed headers (replies with long To/Cc/References). 2^18 gates.
+pub global MAX_EMAIL_HEADER_LENGTH_LARGE: u32 = 1536;
 pub global MAX_DOMAIN_LENGTH: u32 = 64;
 /// 2^10 = 1024 (organization, key) leaves per registry set
 pub global REGISTRY_DEPTH: u32 = 10;
@@ -44,8 +47,8 @@ pub struct Claim {
  * Proves: "I control <local>@<domain>, (domain, DKIM key) is a leaf of the registry set,
  *          and (optionally) the mail was signed at or after min_timestamp".
  */
-pub fn email_claim<let KEY_LIMBS: u32>(
-    header: BoundedVec<u8, MAX_EMAIL_HEADER_LENGTH>,
+pub fn email_claim<let KEY_LIMBS: u32, let N: u32>(
+    header: BoundedVec<u8, N>,
     modulus: [Field; KEY_LIMBS],
     key_bits: Field,
     from_header_sequence: Sequence,
@@ -120,8 +123,8 @@ pub fn email_claim<let KEY_LIMBS: u32>(
  * Constrains: a real, uninterrupted "from:" header field; the address is the bracketed one if a '<'
  * is present; only address characters; exactly one '@' at at_index with non-empty local part and domain.
  */
-fn from_address(
-    header: BoundedVec<u8, MAX_EMAIL_HEADER_LENGTH>,
+fn from_address<let N: u32>(
+    header: BoundedVec<u8, N>,
     field: Sequence,
     addr: Sequence,
     at_index: u32,
@@ -203,8 +206,8 @@ fn merkle_root(leaf: Field, index: Field, path: [Field; REGISTRY_DEPTH]) -> Fiel
  * elsewhere in the signed data cannot supply the timestamp. All reads stay inside the field: bytes past
  * header.len() are unsigned witness padding an attacker could fill with extra digits.
  */
-fn dkim_timestamp(
-    header: BoundedVec<u8, MAX_EMAIL_HEADER_LENGTH>,
+fn dkim_timestamp<let N: u32>(
+    header: BoundedVec<u8, N>,
     field: Sequence,
     timestamp_index: u32,
 ) -> u64 {

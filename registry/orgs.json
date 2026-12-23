@@ -539,17 +539,37 @@
     "domain": "samsung.com",
     "name": "삼성전자",
     "category": "company",
-    "keys": [],
+    "keys": [
+      {
+        "selector": "mail20170921",
+        "bits": 1024,
+        "keyHash": "0x0450f794a5064664d834b35c65c4777f661178024fe4151b9e5ad8a135ba2ecb",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
     "selectors": [
       "k2",
-      "k3"
+      "k3",
+      "mail20170921"
     ]
   },
   {
     "domain": "sk.com",
     "name": "SK",
     "category": "company",
-    "keys": []
+    "keys": [
+      {
+        "selector": "skhy1",
+        "bits": 2048,
+        "keyHash": "0x057a749b575d2abc6953ab3f3860967c423ae5193042c341ad19ef3d8febc6ed",
+        "firstSeen": "2026-12-23",
+        "lastSeen": "2026-12-23"
+      }
+    ],
+    "selectors": [
+      "skhy1"
+    ]
   },
   {
     "domain": "skhynix.com",

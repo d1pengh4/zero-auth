@@ -72,7 +72,7 @@ function renderInspection(i: EmailInspection) {
     fact("기관 도메인", esc(i.domain || "?")),
     fact("DKIM 키", i.selector ? `${esc(i.selector)} · ${i.keyBits}비트` : "-", i.keyBits === 1024 ? "warn" : ""),
     fact("레지스트리", registered ? i.matches.map((m) => `${esc(m.organization)} (${CATEGORY_LABEL[m.category] ?? m.category})`).join(", ") : "미등록", registered ? "ok" : "warn"),
-    fact("서명된 헤더", i.signedHeaderBytes ? `${i.signedHeaderBytes} / 759바이트` : "-", i.signedHeaderBytes > 759 ? "bad" : ""),
+    fact("서명된 헤더", i.signedHeaderBytes ? `${i.signedHeaderBytes}바이트 · ${i.signedHeaderBytes > 1527 ? "너무 김" : i.large ? "대형 회로 (증명 약 2배)" : "표준 회로"}` : "-", i.signedHeaderBytes > 1527 ? "bad" : i.large ? "warn" : ""),
     fact("서명 시각 (t=)", i.signedAt ? new Date(i.signedAt * 1000).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" }) : "없음 (최근성 증명 불가)", i.signedAt ? "" : "warn"),
   ].join("");
 
