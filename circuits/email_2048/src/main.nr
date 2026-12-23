@@ -22,8 +22,12 @@ fn main(
     scope: pub Field,
     reveal_domain: pub bool,
     min_timestamp: pub u64,
+    // verifier-issued session nonce: binds the proof to one sign-up so a stolen proof is useless
+    challenge: pub Field,
 ) -> pub (Field, BoundedVec<u8, MAX_DOMAIN_LENGTH>, Field) {
     assert(header.len() <= MAX_EMAIL_HEADER_LENGTH);
+    // keep the challenge as a constrained witness so it can never be optimized out of the proof
+    std::as_witness(challenge);
     pubkey.verify_dkim_signature(header, signature);
     let claim = email_claim(
         header,

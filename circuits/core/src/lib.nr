@@ -1,12 +1,12 @@
 use std::hash::pedersen_hash;
 use std::hash::poseidon2::Poseidon2;
-use zkemail::{headers::constrain_header_field, Sequence};
+use zkemail::Sequence;
 
 pub global MAX_EMAIL_HEADER_LENGTH: u32 = 768;
 pub global MAX_DOMAIN_LENGTH: u32 = 64;
 /// 2^10 = 1024 (organization, key) leaves per registry set
 pub global REGISTRY_DEPTH: u32 = 10;
-// upstream caps DKIM-Signature at 300 bytes; Google/Microsoft headers can exceed that
+// DKIM-Signature field (with empty b=); upstream's 300 is too small for Google/Microsoft
 global MAX_DKIM_HEADER_FIELD_LENGTH: u32 = 512;
 // RFC 5321 allows 320, but every loop over the address costs gates; organization mailboxes are far
 // shorter. 128 keeps the circuit under 2^17 gates (half the proving time of 2^18).
@@ -150,9 +150,9 @@ fn from_address(
     let addr_end = addr.end_index();
     assert((addr.index >= field.index + 5) & (addr_end <= field_end), "Address outside From field");
     assert(len <= MAX_ADDRESS_LENGTH, "Address too long");
-    assert(EMAIL_ADDRESS_CHAR_TABLE[header.get_unchecked(addr.index - 1)] == 2, "Bad char before address");
+    assert(EMAIL_ADDRESS_CHAR_TABLE[header.get_unchecked(addr.index - 1) as u32] == 2, "Bad char before address");
     if addr_end < header.len() {
-        assert(EMAIL_ADDRESS_CHAR_TABLE[header.get_unchecked(addr_end)] == 3, "Bad char after address");
+        assert(EMAIL_ADDRESS_CHAR_TABLE[header.get_unchecked(addr_end) as u32] == 3, "Bad char after address");
     }
     assert((at_index > 0) & (at_index + 1 < len), "Invalid '@' position");
 
@@ -160,7 +160,7 @@ fn from_address(
     for i in 0..MAX_ADDRESS_LENGTH {
         if i < len {
             let c = header.get_unchecked(addr.index + i);
-            assert(EMAIL_ADDRESS_CHAR_TABLE[c] == 1, "Invalid address character");
+            assert(EMAIL_ADDRESS_CHAR_TABLE[c as u32] == 1, "Invalid address character");
             // exactly one '@'
             assert((c == 64) == (i == at_index), "Expected exactly one '@' at at_index");
             // normalize case so Kim@SNU.ac.kr and kim@snu.ac.kr map to the same nullifier
@@ -183,24 +183,39 @@ fn merkle_root(leaf: Field, index: Field, path: [Field; REGISTRY_DEPTH]) -> Fiel
     node
 }
 
-/// Parse the signer-set `t=` tag (unix seconds) from the signed DKIM-Signature header.
+/**
+ * Parse the signer-set `t=` tag (unix seconds) from the DKIM-Signature being verified.
+ *
+ * RFC 6376 3.7: the signature's own header is hashed last, without a trailing CRLF. Requiring the
+ * field to end exactly at header.len() makes it unique, so a DKIM-Signature-looking header injected
+ * elsewhere in the signed data cannot supply the timestamp. All reads stay inside the field: bytes past
+ * header.len() are unsigned witness padding an attacker could fill with extra digits.
+ */
 fn dkim_timestamp(
     header: BoundedVec<u8, MAX_EMAIL_HEADER_LENGTH>,
-    dkim_header_sequence: Sequence,
+    field: Sequence,
     timestamp_index: u32,
 ) -> u64 {
-    let name: [u8; 14] = comptime { "dkim-signature".as_bytes() };
-    constrain_header_field::<MAX_EMAIL_HEADER_LENGTH, MAX_DKIM_HEADER_FIELD_LENGTH, 14>(
-        header,
-        dkim_header_sequence,
-        name,
-    );
-    assert(
-        (timestamp_index > dkim_header_sequence.index + 1)
-            & (timestamp_index + MAX_TIMESTAMP_DIGITS < dkim_header_sequence.end_index() + 1),
-        "t= outside DKIM-Signature",
-    );
-    // the tag must start a new tag-spec: "; t=" or ";t=" (relaxed canonicalization)
+    let end = field.end_index();
+    assert(end == header.len(), "DKIM-Signature must be the last signed header");
+    assert(field.length <= MAX_DKIM_HEADER_FIELD_LENGTH, "DKIM-Signature too long");
+    assert(field.index >= 2, "DKIM-Signature must start with CRLF");
+    assert(header.get_unchecked(field.index - 2) == CR, "DKIM-Signature must start with CRLF");
+    assert(header.get_unchecked(field.index - 1) == LF, "DKIM-Signature must start with CRLF");
+    let name = comptime { "dkim-signature:".as_bytes() };
+    for i in 0..15 {
+        assert(header.get_unchecked(field.index + i) == name[i], "Not a DKIM-Signature field");
+    }
+    // one line: no CR anywhere in the value (upstream skips the first bytes)
+    for i in 15..MAX_DKIM_HEADER_FIELD_LENGTH {
+        let index = field.index + i;
+        if index < end {
+            assert(header.get_unchecked(index) != CR, "DKIM-Signature must not contain newlines");
+        }
+    }
+
+    // "; t=" or ";t=" strictly inside the field, with room for at least one digit
+    assert((timestamp_index >= field.index + 17) & (timestamp_index + 2 < end), "t= outside DKIM-Signature");
     let space_prefixed = (header.get_unchecked(timestamp_index - 2) == 59)
         & (header.get_unchecked(timestamp_index - 1) == 32);
     assert(
@@ -213,19 +228,47 @@ fn dkim_timestamp(
     let mut t: u64 = 0;
     let mut done = false;
     let mut digits: u32 = 0;
-    for i in 0..MAX_TIMESTAMP_DIGITS {
-        let c = header.get_unchecked(timestamp_index + 2 + i);
-        let is_digit = (c >= 48) & (c <= 57);
+    for i in 0..MAX_TIMESTAMP_DIGITS + 1 {
+        let index = timestamp_index + 2 + i;
+        let in_field = index < end;
+        let c = header.get_unchecked(index);
         if !done {
-            if is_digit {
+            if in_field & (c >= 48) & (c <= 57) {
                 t = t * 10 + (c - 48) as u64;
                 digits += 1;
             } else {
-                assert((c == 59) | (c == 32) | (c == 13), "t= must end with ';'");
+                // value ends at a tag separator or at the end of the field, never in the padding
+                assert(!in_field | (c == 59) | (c == 32), "t= must end with ';'");
                 done = true;
             }
         }
     }
-    assert(done & (digits >= 9), "Malformed t= value");
+    assert(done & (digits >= 9) & (digits <= MAX_TIMESTAMP_DIGITS), "Malformed t= value");
     t
+}
+
+#[test]
+fn test_timestamp_ignores_unsigned_padding() {
+    // signed data ends right after the t= digits; the attacker appends "99" in the unsigned padding
+    let signed = "x:y\r\ndkim-signature:v=1; t=1700000000".as_bytes();
+    let mut storage = [0; MAX_EMAIL_HEADER_LENGTH];
+    for i in 0..signed.len() {
+        storage[i] = signed[i];
+    }
+    storage[signed.len()] = 57;
+    storage[signed.len() + 1] = 57;
+    let header = BoundedVec::from_parts(storage, signed.len());
+    let field = Sequence { index: 5, length: signed.len() - 5 };
+    assert(dkim_timestamp(header, field, signed.len() - 12) == 1700000000);
+}
+
+#[test(should_fail_with = "DKIM-Signature must be the last signed header")]
+fn test_timestamp_rejects_non_final_dkim_field() {
+    let signed = "x:y\r\ndkim-signature:v=1; t=9999999999;\r\nfrom:a@b.c".as_bytes();
+    let mut storage = [0; MAX_EMAIL_HEADER_LENGTH];
+    for i in 0..signed.len() {
+        storage[i] = signed[i];
+    }
+    let header = BoundedVec::from_parts(storage, signed.len());
+    let _ = dkim_timestamp(header, Sequence { index: 5, length: 34 }, 27);
 }

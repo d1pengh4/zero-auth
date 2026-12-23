@@ -12,8 +12,11 @@ export interface RegistryKey {
   bits: 1024 | 2048;
   /** Poseidon2 of the RSA modulus limbs, matching the circuit */
   keyHash: string;
-  /** ISO date the key was last observed in DNS */
-  seen?: string;
+  /** ISO dates the key was first / last observed in DNS (agreed by independent resolvers) */
+  firstSeen?: string;
+  lastSeen?: string;
+  /** ISO date an empty p= (revocation) was observed; revoked keys never enter a set */
+  revoked?: string;
 }
 
 export interface Organization {
@@ -21,6 +24,20 @@ export interface Organization {
   name: string;
   category: Category;
   keys: RegistryKey[];
+  /**
+   * Set after testing with real mail that the mail server refuses to send as another user's address.
+   * Without it, a member may be able to mint extra identities at the same domain.
+   */
+  senderEnforced?: boolean;
+}
+
+/** Keys not seen in DNS for this long drop out of sets (covers mail signed shortly before a rotation). */
+export const KEY_GRACE_DAYS = 400;
+
+export function isActiveKey(k: RegistryKey, asOf = new Date()) {
+  if (k.revoked) return false;
+  if (!k.lastSeen) return true;
+  return asOf.getTime() - Date.parse(k.lastSeen) <= KEY_GRACE_DAYS * 86400_000;
 }
 
 export type Registry = Organization[];
@@ -69,10 +86,10 @@ export async function leafHash(domain: string, key: Pick<RegistryKey, "bits" | "
   return poseidon2([BigInt(key.keyHash), ...domainLimbs(domain), BigInt(key.bits)]);
 }
 
-export async function buildSet(registry: Registry, category: Category): Promise<RegistrySet> {
+export async function buildSet(registry: Registry, category: Category, asOf = new Date()): Promise<RegistrySet> {
   const leaves = [];
   for (const org of registry.filter((o) => o.category === category)) {
-    for (const k of org.keys) {
+    for (const k of org.keys.filter((k) => isActiveKey(k, asOf))) {
       leaves.push({ domain: org.domain, bits: k.bits, keyHash: k.keyHash, leaf: toHex(await leafHash(org.domain, k)) });
     }
   }

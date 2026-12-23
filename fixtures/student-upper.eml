@@ -2,16 +2,16 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=test.ac.kr;
  h=Content-Type: MIME-Version: Message-ID: Date: Subject: To: From;
  q=dns/txt; s=zero2026; t=1797987600;
  bh=8+4+RuU/Qxkh0iZpUHzyqWbcN9HKI3kXayWVINMnXWU=;
- b=NBJO+FhwOKFe11Cfvc4tQhG+Z2P2B91AVPiN2iU/eBgi8JYJgmaTI/920V6Rc6bLaNInOhba1
- pSMkaWMoeVbTKJnZsbf5JW0JR2MEWAr8mopELo/nv/d8NbcxHkSkPVxano4k2iuEjHbhobSxjxW
- vOrqekNA4BHDBZEg6wcwl/kutcDDle3SoHpm8Wp10QRSUz5sq6jnEFZHW1U3HYl3BGxcCnU+Gzw
- xFayFljqWbfeB8xYpVVxuugDvc/JLFSXMyTQ+NlGjr/UYTAxCc45BJl01NCocsBl1UuR+wVNu9A
- DhwGhMwpdjauSuCcMc/W79aI5h4V/lpwfIIYnEbIIqOw==
+ b=IoIN54jrKelLDe8IvCvzaZ7D2h+acILeaUfAHgmKH2ktHNkRA5kjovdpxZTGQw4tiFPmxaw+f
+ uxzdSBmsyDaqXBAHmCr1Y55nktvMIG0LX8Ae/dpA0aWrn1PB361qWyCnIF28PhyXr9N9KgAEGAu
+ 41u+z8hwfJRmq6MAWFQtVRj4Fnw8PwumHOmn6EaIkQ1sOWN7uNjyk5/nG00ODQnq7YsbvT0pzQV
+ 0/c9/iQuk7mALchyw6FRMGI2lquuIME01tyIZK/zzm8hJewA69StQ+EX7y72E5pAkruoxOW6KZA
+ lVPgFhesJ1H9U0iLg4yWIWS16vugBkxK8gIwK6o8RZnA==
 From: Hong Gildong <GilDong@Test.AC.KR>
 To: verify@zero.id
 Subject: second mail
 Date: Wed, 23 Dec 2026 01:00:00 GMT
-Message-ID: <fvbgk32h1yu@test.ac.kr>
+Message-ID: <icsqdy8fsom@test.ac.kr>
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
 

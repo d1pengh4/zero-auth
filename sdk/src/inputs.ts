@@ -24,6 +24,8 @@ export interface PrepareOptions {
   revealDomain?: boolean;
   /** Prove the mail was signed at or after this unix time (seconds). 0 = no freshness claim */
   minTimestamp?: number;
+  /** Verifier-issued session nonce; binds the proof to this sign-up so a stolen proof cannot be reused */
+  challenge?: string;
   resolver?: Resolver;
 }
 
@@ -53,6 +55,11 @@ export async function prepareEmailInputs(rawEmail: string | Uint8Array, opts: Pr
   if (keyBits !== 1024 && keyBits !== 2048) throw new Error(`Unsupported DKIM key size: ${keyBits}`);
 
   const headers: Buffer = result.status.signature_header;
+  // the circuit parses canonicalized header names ("from:"), which only relaxed canonicalization produces
+  const dkimField = /(?:^|\r\n)dkim-signature:([^\r]*)$/.exec(headers.toString("latin1"))?.[1] ?? "";
+  if (!/(?:^|;)\s*c=relaxed/.test(dkimField)) {
+    throw new Error("This mail server signs with simple header canonicalization, which is not supported yet");
+  }
   // SHA-256 padding needs 9 bytes; keep the subject short if a mail server signs many headers
   if (headers.length + 9 > MAX_HEADER_LENGTH) {
     throw new Error(`Signed header too long (${headers.length} bytes, max ${MAX_HEADER_LENGTH - 9}); resend with a short subject`);
@@ -106,6 +113,7 @@ export async function prepareEmailInputs(rawEmail: string | Uint8Array, opts: Pr
       registry_path: member.path,
       registry_index: String(member.index),
       scope: scopeToField(opts.scope),
+      challenge: opts.challenge ? scopeToField(`challenge:${opts.challenge}`) : "0",
       reveal_domain: opts.revealDomain ?? true,
       min_timestamp: String(minTimestamp),
     },

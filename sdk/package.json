@@ -4,7 +4,7 @@
   "main": "dist/src/index.js",
   "scripts": {
     "build": "tsc",
-    "test": "tsx --test test/*.test.ts",
+    "test": "tsx --test test/adversarial.test.ts test/e2e.test.ts",
     "fixture": "tsx scripts/make-fixture.ts",
     "registry": "tsx scripts/build-registry.ts",
     "vk": "tsx scripts/build-vk.ts",

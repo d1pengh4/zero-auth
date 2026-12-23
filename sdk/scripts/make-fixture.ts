@@ -58,6 +58,8 @@ await w("student-upper.eml", signed(orgs.uni, "GilDong@Test.AC.KR", "second mail
 await w("other-student.eml", signed(orgs.uni, "chulsoo@test.ac.kr", "hi"));
 await w("student-1024.eml", signed(orgs.uni1024, "gildong@test.ac.kr", "legacy key"));
 await w("student-old.eml", signed(orgs.uni, "gildong@test.ac.kr", "two years ago", new Date(NOW - 730 * 86400_000)));
+// attacker-controlled subject that looks like a DKIM timestamp tag
+await w("student-tsubject.eml", signed(orgs.uni, "gildong@test.ac.kr", "hi; t=9999999999; x", new Date(NOW - 730 * 86400_000)));
 await w("employee.eml", signed(orgs.corp, "younghee@testcorp.co.kr", "work mail"));
 
 const registry: Registry = [];

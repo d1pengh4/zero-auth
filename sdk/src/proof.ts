@@ -24,6 +24,8 @@ export interface VerifyOptions {
   accept: RegistrySet[];
   /** Require a mail signed within the last N days (proves the account is currently active) */
   maxAgeDays?: number;
+  /** Session nonce you issued for this sign-up; rejects proofs made for any other session */
+  challenge?: string;
   /** Require the prover to disclose the organization */
   requireDomain?: boolean;
   /** Reject 1024-bit DKIM keys for high-assurance flows */
@@ -108,6 +110,10 @@ export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<Verifie
   if (BigInt(out.scope) !== BigInt(scopeToField(opts.scope))) {
     return { valid: false, reason: "Proof was generated for a different service (scope mismatch)" };
   }
+  const expectedChallenge = opts.challenge ? BigInt(scopeToField(`challenge:${opts.challenge}`)) : 0n;
+  if (BigInt(out.challenge) !== expectedChallenge) {
+    return { valid: false, reason: "Proof was generated for a different session (challenge mismatch)" };
+  }
   const set = opts.accept.find((s) => BigInt(s.root) === BigInt(out.registryRoot));
   if (!set) return { valid: false, reason: "Organization set not accepted by this service" };
   if (opts.requireDomain && !out.revealDomain) return { valid: false, reason: "This service requires disclosing the organization" };
@@ -136,19 +142,20 @@ export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<Verifie
   };
 }
 
-/** Layout: scope, reveal_domain, min_timestamp | root | domain.storage[64], domain.len | nullifier */
+/** Layout: scope, reveal_domain, min_timestamp, challenge | root | domain.storage[64], domain.len | nullifier */
 export function decodePublicInputs(pi: string[]) {
-  const expected = 3 + 1 + MAX_DOMAIN_LENGTH + 1 + 1;
+  const expected = 4 + 1 + MAX_DOMAIN_LENGTH + 1 + 1;
   if (pi.length !== expected) throw new Error(`Expected ${expected} public inputs, got ${pi.length}`);
   const n = (x: string) => Number(BigInt(x));
-  const len = n(pi[4 + MAX_DOMAIN_LENGTH]);
+  const len = n(pi[5 + MAX_DOMAIN_LENGTH]);
   if (len > MAX_DOMAIN_LENGTH) throw new Error("Bad domain length");
   return {
     scope: pi[0],
     revealDomain: BigInt(pi[1]) === 1n,
     minTimestamp: n(pi[2]),
-    registryRoot: pi[3],
-    domain: String.fromCharCode(...pi.slice(4, 4 + len).map(n)),
+    challenge: pi[3],
+    registryRoot: pi[4],
+    domain: String.fromCharCode(...pi.slice(5, 5 + len).map(n)),
     nullifier: toHex(pi[expected - 1]),
   };
 }

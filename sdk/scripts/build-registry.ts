@@ -3,6 +3,13 @@
  * DNS cannot list selectors, so we probe the ones common to Google Workspace, Microsoft 365 and self-hosted MTAs.
  * New selectors are added as real student emails are observed (`selector` is printed during proving).
  *
+ * Hardening:
+ *  - every key is fetched from three independent resolvers (system, Google DoH, Cloudflare DoH) and only
+ *    accepted when they agree, so one poisoned resolver cannot plant a key in the trust anchor
+ *  - keys are never silently replaced: firstSeen/lastSeen are tracked, rotated-out keys stay valid for a
+ *    grace period (mail signed just before a rotation still verifies), revoked keys (empty p=) are dropped
+ *  - ESP-hosted selectors are rejected (see below)
+ *
  *   npm run registry               # probe all organizations in registry/orgs.json
  *   npm run registry -- snu.ac.kr  # probe one domain
  */
@@ -22,18 +29,49 @@ const today = new Date().toISOString().slice(0, 10);
 // domain, which would allow minting unlimited identities. Only mailbox providers may anchor credentials.
 const ESP = /sendgrid|mailgun|amazonses|mandrillapp|mcsv\.net|mailchimp|sparkpost|postmark|sendinblue|brevo|hubspot|exacttarget|salesforce|klaviyo|zendesk|freshdesk|mailjet|braze|customer\.io|iterable|stibee|marketo|pardot|qualtrics/i;
 
-async function probe(domain: string, selector: string) {
+type Probe = { esp: string } | { revoked: true } | { pem: string; bits: number } | { conflict: string[] } | undefined;
+
+async function doh(server: string, name: string): Promise<string[] | undefined> {
+  try {
+    const url = `${server}?name=${encodeURIComponent(name)}&type=TXT`;
+    const res = await fetch(url, { headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(8000) });
+    const body = (await res.json()) as { Status: number; Answer?: { type: number; data: string }[] };
+    if (body.Status !== 0) return [];
+    return (body.Answer ?? []).filter((a) => a.type === 16).map((a) => a.data.replace(/"\s*"/g, "").replace(/"/g, ""));
+  } catch {
+    return undefined; // resolver unavailable, not "no record"
+  }
+}
+
+function keyOf(records: string[] | undefined) {
+  if (!records) return undefined;
+  const rec = records.find((r) => /(^|;)\s*p=/.test(r));
+  if (!rec) return "";
+  return rec.match(/(?:^|;)\s*p=([A-Za-z0-9+/=]*)/)?.[1] ?? "";
+}
+
+async function probe(domain: string, selector: string): Promise<Probe> {
   const name = `${selector}._domainkey.${domain}`;
   const cname = await resolveCname(name).then((r) => r[0], () => undefined);
   if (cname && ESP.test(cname)) return { esp: cname };
+
+  const answers = await Promise.all([
+    resolveTxt(name).then((r) => r.map((c) => c.join("")), (e) => (e.code === "ENOTFOUND" || e.code === "ENODATA" ? [] : undefined)),
+    doh("https://dns.google/resolve", name),
+    doh("https://cloudflare-dns.com/dns-query", name),
+  ]);
+  const keys = answers.map(keyOf).filter((k): k is string => k !== undefined);
+  if (keys.length < 2) return; // not enough independent answers to trust
+  const distinct = [...new Set(keys)];
+  if (distinct.length > 1) return { conflict: distinct.map((k) => k.slice(0, 12)) };
+  const p = distinct[0];
+  if (!p) {
+    // a published record with an empty p= means the key was revoked (RFC 6376 3.6.1)
+    return answers.some((a) => a?.some((r) => /(^|;)\s*p=\s*(;|$)/.test(r))) ? { revoked: true } : undefined;
+  }
+  const pem = `-----BEGIN PUBLIC KEY-----\n${p}\n-----END PUBLIC KEY-----`;
   try {
-    const records = (await resolveTxt(name)).map((r) => r.join(""));
-    const rec = records.find((r) => /p=/.test(r));
-    const p = rec?.match(/p=([A-Za-z0-9+/=]+)/)?.[1];
-    if (!p) return;
-    const pem = `-----BEGIN PUBLIC KEY-----\n${p}\n-----END PUBLIC KEY-----`;
-    const bits = forge.pki.publicKeyFromPem(pem).n.bitLength();
-    return { pem, bits };
+    return { pem, bits: forge.pki.publicKeyFromPem(pem).n.bitLength() };
   } catch {
     return;
   }
@@ -46,15 +84,30 @@ for (const uni of registry) {
     const key = await probe(uni.domain, selector);
     if (!key) continue;
     if ("esp" in key) {
-      found.push(`${selector}(ESP:${key.esp!.split(".").slice(-2).join(".")}✗)`);
+      found.push(`${selector}(ESP:${key.esp.split(".").slice(-2).join(".")}✗)`);
+      continue;
+    }
+    if ("conflict" in key) {
+      found.push(`${selector}(resolvers disagree✗)`);
+      console.warn(`  ! ${selector}._domainkey.${uni.domain}: resolvers returned different keys ${key.conflict.join(" / ")}`);
+      continue;
+    }
+    if ("revoked" in key) {
+      for (const k of uni.keys.filter((k) => k.selector === selector && !k.revoked)) k.revoked = today;
+      found.push(`${selector}(revoked)`);
       continue;
     }
     found.push(`${selector}(${key.bits})`);
     if (key.bits !== 1024 && key.bits !== 2048) continue; // circuits exist for these sizes only
     const hashes = await hashDkimKey(key.pem);
     const existing = uni.keys.find((k) => k.keyHash === hashes.keyHash);
-    if (existing) existing.seen = today;
-    else uni.keys.push({ selector, ...hashes, seen: today });
+    if (existing) {
+      existing.lastSeen = today;
+      delete existing.revoked;
+    } else {
+      // a new key under a known selector means rotation: the old one stays valid until its grace period ends
+      uni.keys.push({ selector, ...hashes, firstSeen: today, lastSeen: today });
+    }
   }
   console.log(`${uni.domain.padEnd(18)} ${uni.name.padEnd(10)} ${found.join(" ") || "-"}`);
 }

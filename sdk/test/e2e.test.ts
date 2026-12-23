@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { Noir } from "@noir-lang/noir_js";
 import c2048 from "../circuit/zero_email_2048.json" with { type: "json" };
 import {
-  prove, verify, destroy, buildSet, prepareEmailInputs,
+  prove, verify, destroy, buildSet, prepareEmailInputs, scopeToField,
   type Registry, type RegistrySet, type Resolver, type ZeroProof,
 } from "../src/index.js";
 
@@ -125,12 +125,25 @@ test("1024-bit DKIM keys (most Korean universities) -> same person, same nullifi
 
 test("rejects tampered public inputs: disclosed domain or registry root", async () => {
   const forgedDomain = structuredClone(proof);
-  forgedDomain.publicInputs[4] = "0x" + "b".charCodeAt(0).toString(16).padStart(64, "0"); // test.ac.kr -> best.ac.kr
+  forgedDomain.publicInputs[5] = "0x" + "b".charCodeAt(0).toString(16).padStart(64, "0"); // test.ac.kr -> best.ac.kr
   assert.equal((await verify(forgedDomain, { scope: SCOPE, accept: [universities] })).reason, "Invalid proof");
 
   const forgedRoot = structuredClone(proof);
-  forgedRoot.publicInputs[3] = companies.root;
+  forgedRoot.publicInputs[4] = companies.root;
   assert.equal((await verify(forgedRoot, { scope: SCOPE, accept: [companies] })).reason, "Invalid proof");
+});
+
+test("session challenge: a stolen proof cannot be replayed into another sign-up", async () => {
+  const p = await prove(fx("student.eml"), { scope: SCOPE, set: universities, challenge: "session-A", resolver });
+  assert.equal((await verify(p, { scope: SCOPE, accept: [universities], challenge: "session-A" })).valid, true);
+  const other = await verify(p, { scope: SCOPE, accept: [universities], challenge: "session-B" });
+  assert.equal(other.valid, false);
+  assert.match(other.reason!, /challenge/);
+
+  // rewriting the public challenge to the new session breaks the SNARK: the binding is real
+  const forged = structuredClone(p);
+  forged.publicInputs[3] = scopeToField("challenge:session-B");
+  assert.equal((await verify(forged, { scope: SCOPE, accept: [universities], challenge: "session-B" })).reason, "Invalid proof");
 });
 
 test("rejects an email whose content was modified after signing", async () => {

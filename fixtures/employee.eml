@@ -2,16 +2,16 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=testcorp.co.kr;
  h=Content-Type: MIME-Version: Message-ID: Date: Subject: To: From;
  q=dns/txt; s=selector1; t=1797987600;
  bh=8+4+RuU/Qxkh0iZpUHzyqWbcN9HKI3kXayWVINMnXWU=;
- b=t7kxJW0TX6P4+OhDlsBgzV8CeRCgkpj7UlmObtb6jh2SXSvENJXn/j6Kpassz14iuUsi3sH9k
- bJnMkYxaSYhIdSZ+BQFOxuuHFONN3fgdUKxhlhIlsSleKULRCFx7OJpAJ7f2dBwELzjGqYiM5RA
- tkBg4JfUVqz9IflZRxOEYrfy5/nqQ8DlReNYlGEgYvyq31yzSFgZE8jCa3IJ+Xfq5C471ofP5eG
- ZrxftkAGkLH+vTKq9h6MEFEtzsrCHvywP8w7tZhHdE3XBNOLTzqW2afN9XoVw0enoAmbmA06EPu
- opASmbAdBW7UqAHh+oNVsQVD/Ln2AaKU95BI3IAp6ANg==
+ b=2wjGAFSTYkwHCyYXS2zNQZebt0QEqiW/Q5jyANs+jpkhYY0ajO8EjZanIneDAL/VgcZTcmbz8
+ FHFxiJRwsiu0duNTxI8YAJ4YoKR70aBAJpNWk6wHfof65TRcrEmqYBP/uHIsgiZVjygZEI3q11l
+ UvmoeZJzqXWDuLOhI/ms9geU2FtcviaZYuVEXfK5s3gmHD5o8BSOKGZrlZi57AFPfazuGJpc8I9
+ u2HjUCcghBRkzHaI4z1f59ThrhDZYWzBRAURT3oxIEpI/Q9CPvt3GSZRpRAj93ZrHazAFVKAU69
+ PrcdxdEDpVxZbMHDL94BDwu4EEYzGC3uxHORHypEFEAQ==
 From: Hong Gildong <younghee@testcorp.co.kr>
 To: verify@zero.id
 Subject: work mail
 Date: Wed, 23 Dec 2026 01:00:00 GMT
-Message-ID: <rcx9ulw0nbf@testcorp.co.kr>
+Message-ID: <atf2pc763l@testcorp.co.kr>
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
 

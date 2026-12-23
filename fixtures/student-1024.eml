@@ -2,14 +2,14 @@ DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=test.ac.kr;
  h=Content-Type: MIME-Version: Message-ID: Date: Subject: To: From;
  q=dns/txt; s=zero1024; t=1797987600;
  bh=8+4+RuU/Qxkh0iZpUHzyqWbcN9HKI3kXayWVINMnXWU=;
- b=j3rBs4IgZfefurhM6nLQ5genbHZ9bfzpN/8IkmhAo8QU2HYU2csmmRtkFssH/GBa6i2CAnFEZ
- UKFoIlmO7kqiRKOXuitUuZnYAGMldfKtn1D2ZU9IlZE1nD4MVMVVvc52O5axVvZAnO82S/n+va+
- 3CJMNF+36H7mh+ma8tlqbos=
+ b=I4XFFgydFxbCQ4S0hm9aDlEFRtUl4NRwaHNHY9cE6OA7ErFUK7vSWkseDGz/IaNcJvO+lNZAm
+ RxX27Rh4mIXfpUJbaOyFiOxnPWRRGkdpPPXuEwyDvznuQy08ZLz+zr/X14cyUTAZlKKqGHN5vuU
+ cT0V0Zx7qHjTxvh8FyWxP88=
 From: Hong Gildong <gildong@test.ac.kr>
 To: verify@zero.id
 Subject: legacy key
 Date: Wed, 23 Dec 2026 01:00:00 GMT
-Message-ID: <inj0y4bqire@test.ac.kr>
+Message-ID: <57nm8qfkafn@test.ac.kr>
 MIME-Version: 1.0
 Content-Type: text/plain; charset=utf-8
 
