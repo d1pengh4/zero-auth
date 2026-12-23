@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZERO Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="logo">0</span><div><b>ZERO</b><small>Prove who you are without revealing who you are.</small></div></div>
+      <nav class="tabs" id="tabs">
+        <button data-scenario="student" class="active">🎓 대학생 인증</button>
+        <button data-scenario="employee">💼 직장인 인증</button>
+        <button data-scenario="attack">🛡️ 위조 시도</button>
+      </nav>
+    </header>
+
+    <div class="caption" id="caption"></div>
+
+    <main class="stage">
+      <!-- user's device -->
+      <section class="panel device">
+        <div class="panel-head"><span class="dot"></span>내 기기 <em>브라우저 안에서만 처리</em></div>
+        <div class="mail" id="mail">
+          <div class="mail-row"><span>From</span><b id="mail-from"></b></div>
+          <div class="mail-row"><span>Subject</span><b id="mail-subject"></b></div>
+          <div class="mail-row"><span>DKIM</span><code id="mail-dkim"></code></div>
+          <div class="private-tag">🔒 이 정보는 기기를 떠나지 않습니다</div>
+        </div>
+
+        <div class="options">
+          <label class="toggle"><input type="checkbox" id="opt-reveal" checked /><span></span>기관명 공개</label>
+          <label class="toggle"><input type="checkbox" id="opt-fresh" checked /><span></span>최근 30일 내 메일 증명</label>
+        </div>
+
+        <button class="primary" id="btn-prove">영지식 증명 생성</button>
+
+        <ol class="steps" id="steps">
+          <li data-step="dkim">DKIM 서명 확인 (대학 메일 서버의 전자서명)</li>
+          <li data-step="witness">회로 실행 (19만 개 제약식)</li>
+          <li data-step="proof">UltraHonk 증명 생성 <span class="timer" id="timer"></span></li>
+        </ol>
+      </section>
+
+      <!-- what travels over the network -->
+      <section class="wire">
+        <div class="wire-label">전송되는 데이터</div>
+        <div class="packet" id="packet">
+          <div class="packet-empty">증명을 생성하면<br />여기에 표시됩니다</div>
+        </div>
+      </section>
+
+      <!-- service -->
+      <section class="panel server">
+        <div class="panel-head"><span class="dot"></span><span id="service-name"></span> 서버</div>
+        <div class="result" id="result"><div class="result-empty">증명 대기 중…</div></div>
+        <div class="db">
+          <div class="db-head">회원 DB <small>저장된 개인정보</small></div>
+          <table id="db"><thead><tr><th>nullifier</th><th>소속</th><th>이메일</th></tr></thead><tbody></tbody></table>
+        </div>
+        <button class="secondary" id="btn-again" hidden>같은 사람이 다른 메일로 다시 가입 시도</button>
+      </section>
+    </main>
+
+    <footer class="foot">데모용 가상 기관(test.ac.kr, testcorp.co.kr)과 테스트 DKIM 키를 사용합니다. 증명 생성·검증은 실제로 브라우저에서 수행됩니다.</footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+import { chromium } from "playwright";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+page.on("console", (m) => (m.type() === "error" || m.type() === "warning") && console.log("[console]", m.type(), m.text().slice(0, 300)));
+page.on("pageerror", (e) => console.log("[pageerror]", e.message.slice(0, 500)));
+await page.goto("http://localhost:5199/");
+await page.waitForFunction(() => window.zeroReady, null, { timeout: 120000 });
+console.log("ready, isolated:", await page.evaluate(() => crossOriginIsolated));
+const t = Date.now();
+await page.click("#btn-prove");
+await page.waitForSelector(".verdict", { timeout: 300000 });
+console.log("verdict in", (Date.now() - t) / 1000, "s:", (await page.textContent(".verdict")).replace(/\s+/g, " "));
+await page.screenshot({ path: process.argv[2] ?? "shot.png" });
+await browser.close();
