@@ -1,0 +1,20 @@
+[
+  {
+    "domain": "test.ac.kr",
+    "name": "테스트대학교",
+    "keys": [
+      {
+        "selector": "zero2026",
+        "bits": 2048,
+        "modulusHash": "0x2f1a6cfca7a082f0a6c2ce07c165f1cb470c94288ce2ed184c132ae9dbcda31b",
+        "redcHash": "0x048cee33980fdea02453ea4a22095fbc580e918ccb592a2dfc6c2f9e69319201"
+      },
+      {
+        "selector": "zero1024",
+        "bits": 1024,
+        "modulusHash": "0x0550ea47e0b757ed765138b5f6446586fbdc75892056d1e49559e774f3a95fc2",
+        "redcHash": "0x20ba051f0550eb6902b37dfd4f33c8309b76da6f0e97e5ebbca3af61a9d3295e"
+      }
+    ]
+  }
+]

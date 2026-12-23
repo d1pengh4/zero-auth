@@ -1,0 +1,479 @@
+[
+  {
+    "domain": "snu.ac.kr",
+    "name": "서울대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x2e2e58407c397edd2bbff4fa425713b477f4f81b2b3788226b5d37108759f44e",
+        "redcHash": "0x2d9848be54d704c6e4b81bf7cfc9f2104ecaa8bb13f8c59938bcda1148d629a7",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "smtp",
+        "bits": 1024,
+        "modulusHash": "0x1f54257e3911ab94682ea8e5369f122dc4055a1655a4eaa8aace4d48a9158abf",
+        "redcHash": "0x1036b9a33ffa7648c6eb628e55b2aa1ed9db3333ee26896fe71a103bab49a8a7",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "kaist.ac.kr",
+    "name": "KAIST",
+    "keys": []
+  },
+  {
+    "domain": "postech.ac.kr",
+    "name": "POSTECH",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 2048,
+        "modulusHash": "0x0f50d3e705ee7d48afa0b24eda05e12cdb2175f0a39aaf51c05fa1a4dea9e377",
+        "redcHash": "0x22aa47cf1deb0c825e8efc7ae5f0e8bcaf274b8cf4db3d606ac86fef0db10443",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector2",
+        "bits": 2048,
+        "modulusHash": "0x1d835c1ab374b72337a2345f72166969b7d1e8338ad3f7489188dbe679638577",
+        "redcHash": "0x1b0b1e6efc2949614ff0ced19f772a3e75f914a27514c9dd6a68380305ba7452",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "yonsei.ac.kr",
+    "name": "연세대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 2048,
+        "modulusHash": "0x2913e1806f850071925f3c3866d03f7b5c7a4c5dc7130717958fe60cfda939ce",
+        "redcHash": "0x1eb42e2a57990e37d84438208672732dba5fa67be90f895dd1e94e5235e4b526",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x246edf79451398086155f84128336fef9e37f6f7a113ada71749ded11a9b8b4b",
+        "redcHash": "0x025ce22ab5a7749bd01f1b864c952361ac65f11b70338ad4365d9b18851d379a",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "korea.ac.kr",
+    "name": "고려대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 2048,
+        "modulusHash": "0x2fde9e3280ea94e02e2be25a1e85927d40a068084076613dba55635b45b9e873",
+        "redcHash": "0x2531da243735cc3c7e39e12499c5b81feec1c2210774de2ac2c074e3af3ee15b",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "mail",
+        "bits": 1024,
+        "modulusHash": "0x275c9a853e20ab470e0f368d21c3d557b92907f0dd846ac6e92f30206c1de174",
+        "redcHash": "0x131f5687c3bb5c5fa1851ddb07604abed8b7360fe952004794f8c5504cbab52e",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "skku.edu",
+    "name": "성균관대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x279321cde16a45616d0178285f83e2e858128f1c93efffc2265004171dba9db6",
+        "redcHash": "0x1cc585e41f1694f0fa82bab28cdd34ca36f730a7c70d213b72d7604db573aad8",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "smtp",
+        "bits": 2048,
+        "modulusHash": "0x2a9747bfce8ad1e5e2bbcf5c43a2292526e90fe829ee954dad6fec29a0d02eb3",
+        "redcHash": "0x2bf59f02cb427ead021dbdbd36701ba1cf14e3cbeb006808417c748103ae87f6",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "hanyang.ac.kr",
+    "name": "한양대학교",
+    "keys": []
+  },
+  {
+    "domain": "sogang.ac.kr",
+    "name": "서강대학교",
+    "keys": []
+  },
+  {
+    "domain": "cau.ac.kr",
+    "name": "중앙대학교",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x05973312265677a14c9ca375a42c54e74a7970d0fb017008f3a55f8e0d4d67f9",
+        "redcHash": "0x1d893127d2abcead7e1a09288c9cf9c48b6d3cef4ce8055c570491e8f7e09a09",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "selector2",
+        "bits": 1024,
+        "modulusHash": "0x25147f4e096a1eeefeb2ebc65ca4211a07387668b044b85b938def7d0a747f61",
+        "redcHash": "0x223a059bac5848dca61ef6afe542367eaba2d2d9b96710b5e82c3e668d32a64f",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "khu.ac.kr",
+    "name": "경희대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x1e917f2fe6130a3415b00b193f94f715ae078241190891e06d5c5cd45daa2b35",
+        "redcHash": "0x2091d143c47627e563d96d2c6c0a68a43db12b1b67cf84998393b7bef8ff0716",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "hufs.ac.kr",
+    "name": "한국외국어대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 2048,
+        "modulusHash": "0x1b58611d6760ed68fea92e0336c8bac09d7f60c0300e6e68299e0ff5f49e336c",
+        "redcHash": "0x2ba92e858bff22c08db7264749b6702e011b1fffad2a3891bf34e4f334a04c17",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "ewha.ac.kr",
+    "name": "이화여자대학교",
+    "keys": [
+      {
+        "selector": "default",
+        "bits": 1024,
+        "modulusHash": "0x2b66538f9803c19300eb9f9d4f82c373a9dc8d5145ceacffc76ce9d7a0bb6669",
+        "redcHash": "0x0d664ac2113ea11ad672715b12e93146b076963c104369fba86b669b86185e8c",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "ewhain.net",
+    "name": "이화여자대학교(학생)",
+    "keys": []
+  },
+  {
+    "domain": "uos.ac.kr",
+    "name": "서울시립대학교",
+    "keys": []
+  },
+  {
+    "domain": "konkuk.ac.kr",
+    "name": "건국대학교",
+    "keys": [
+      {
+        "selector": "selector2",
+        "bits": 1024,
+        "modulusHash": "0x068fe7cff11632fbdc79c6f79ea8defc80527dcc487918b94faccb785cc03697",
+        "redcHash": "0x2051825eea07aecca933c215437ab8c0f01f7e72b74826c22efd5137abeb0f5c",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "mail",
+        "bits": 1024,
+        "modulusHash": "0x2dd12956708ad60f9ee2267f62d04ac67dbafe164f5f86c37601c89ec5acf252",
+        "redcHash": "0x0c361a473d93ddc679e98cef73c6368e7693e63cf6c21c7462e2e3d2842c1b73",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "dongguk.edu",
+    "name": "동국대학교",
+    "keys": [
+      {
+        "selector": "default",
+        "bits": 1024,
+        "modulusHash": "0x20b3836b4d13eab7169f5ef055de924758b1efd7d6526c73fd58e470308a3359",
+        "redcHash": "0x0f8da861fca99f610f424d1564ea9c89a5c6e409370d8348a7e95ef9d3b45398",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "hongik.ac.kr",
+    "name": "홍익대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 2048,
+        "modulusHash": "0x167a5d041e725ccde382e5d89e7ff9e989495e9e4fed55d12afef9c088f8ebb5",
+        "redcHash": "0x2e589f0e7dc82ba8369cc4c1b866f7ea89d799153d2303eff4f09d3d570cdeee",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "kookmin.ac.kr",
+    "name": "국민대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x13feee7ef2b669d5d60694a47eb0e27bd7b562bfc0ee14a68c61424835ccda76",
+        "redcHash": "0x0b957a7a77213c09af89b812a28e0dd5cc89c9dd0d383c6a17d009f36d6c2738",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "default",
+        "bits": 1024,
+        "modulusHash": "0x2daf409cadb007f2860fa53f1499bf339265f94b34bcd75cae1a99038a50b3ee",
+        "redcHash": "0x131ebc1dc935d446a925b1f4c80f7d570caa5b8d6b7b36532d8e997af1b10651",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "ajou.ac.kr",
+    "name": "아주대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x04113fb92e89a30bb2205bb8b80d8b0e2f22b51ca05051450f66eb05c0a4c5d8",
+        "redcHash": "0x2aed59217b59578a717ea560aa7c66e870b3a990a6dbbc46bfef988b0b9f6dca",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "inha.edu",
+    "name": "인하대학교",
+    "keys": []
+  },
+  {
+    "domain": "inha.ac.kr",
+    "name": "인하대학교",
+    "keys": []
+  },
+  {
+    "domain": "pusan.ac.kr",
+    "name": "부산대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x18573b15f1461789c4c3f1c603ec12e6c0ce9f31832382892fe20d0cfda13966",
+        "redcHash": "0x0826f99f337b602b2f05a74b73cecfd047273eb1e2ed8c08189572402de3807e",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x172544f575d5f6c459044706a62d73e904700d2d86b73a337f85bb93c5859567",
+        "redcHash": "0x0a401b433e1f601b7e2c65b5e04e34f623aadabb92abb7267595ce8fd8ab5824",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "knu.ac.kr",
+    "name": "경북대학교",
+    "keys": [
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x22a52f5e92adb3da4423e6059f45f94e9489926d166efa93641ab408e6790cd3",
+        "redcHash": "0x16bfc19011af6286ad90db986878707eb2110830971ccb5b6970b054b1f2f60c",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "jnu.ac.kr",
+    "name": "전남대학교",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x22c3ca3ab62b2d0f866bbf5dc89bdfaa61738f7246c18069b3bac572b6663262",
+        "redcHash": "0x09f00087bc448cf9bc85db59460109ccb5753608a9c9ae8c815310fb989f77d5",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "cnu.ac.kr",
+    "name": "충남대학교",
+    "keys": [
+      {
+        "selector": "mail",
+        "bits": 1024,
+        "modulusHash": "0x187aed6bbff1c483daf633c1828d1a0a6ceb95a095841c4dcd401c38c585c0eb",
+        "redcHash": "0x1a297b66a8dda8995ddcc2c904a1c5cb031ea51393ea0d33cef3908c8b1ae5a1",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "unist.ac.kr",
+    "name": "UNIST",
+    "keys": [
+      {
+        "selector": "selector1",
+        "bits": 1024,
+        "modulusHash": "0x1c958ecc247548e8056a1d242cb27710349a174abae57cec3a24d1e7ef71f33d",
+        "redcHash": "0x08177df371e3c05308cfbbf3456717e6999dcbe13bf4c6f97082fa3762280a51",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "gist.ac.kr",
+    "name": "GIST",
+    "keys": []
+  },
+  {
+    "domain": "dgist.ac.kr",
+    "name": "DGIST",
+    "keys": []
+  },
+  {
+    "domain": "sookmyung.ac.kr",
+    "name": "숙명여자대학교",
+    "keys": []
+  },
+  {
+    "domain": "soongsil.ac.kr",
+    "name": "숭실대학교",
+    "keys": []
+  },
+  {
+    "domain": "seoultech.ac.kr",
+    "name": "서울과학기술대학교",
+    "keys": [
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x14e8936b6f34019d33a4fab54f87bb37eaa6b33204effd1cd4081fdf5fa49621",
+        "redcHash": "0x0c434c11a44699d65ff1f0a8bdab1204f37523b64e01fb6e29a3d99f6f8ffb55",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "inu.ac.kr",
+    "name": "인천대학교",
+    "keys": [
+      {
+        "selector": "google",
+        "bits": 1024,
+        "modulusHash": "0x01565a9e342c35d21829862c3148d48c98bf17c173c55ffbf83abdd9c6816645",
+        "redcHash": "0x2679ec140fc073f11aec18b10294bf7ee354430f9e6b7b1173415018638e8b83",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "gachon.ac.kr",
+    "name": "가천대학교",
+    "keys": []
+  },
+  {
+    "domain": "sejong.ac.kr",
+    "name": "세종대학교",
+    "keys": []
+  },
+  {
+    "domain": "kw.ac.kr",
+    "name": "광운대학교",
+    "keys": [
+      {
+        "selector": "default",
+        "bits": 1024,
+        "modulusHash": "0x28d9d423104b8e63cf7272149762944eee22bb62304cb2a8231c54340860edca",
+        "redcHash": "0x04eed30f32de0046b6bf875c63c09f5c8e7a7494ba9879b12f95ed74b461004c",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "dankook.ac.kr",
+    "name": "단국대학교",
+    "keys": []
+  },
+  {
+    "domain": "jbnu.ac.kr",
+    "name": "전북대학교",
+    "keys": [
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x29667f22c05a2019cb8a224f013e314937e20d96598aa86730636c0d3aa947ff",
+        "redcHash": "0x196d0266e84bad4a45c0944c8424b70dd9332e0f149e657b16602ca03893fcfa",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "chungbuk.ac.kr",
+    "name": "충북대학교",
+    "keys": [
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x266dc5c4f3135fa91852aa1342b32b1ed92aa753a4d28b7c23d142b1a60b7a33",
+        "redcHash": "0x1aa4dc287683c4b8826344bf9c9d6ee3f0d96595ac14398d6b1df82f79f97eb3",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "kangwon.ac.kr",
+    "name": "강원대학교",
+    "keys": [
+      {
+        "selector": "s1",
+        "bits": 2048,
+        "modulusHash": "0x009f388b75dde0442799d5d9c87f51473082b2fde6f937e1228eb29317b09b0e",
+        "redcHash": "0x18fa6558596817705ec209049bb92e4df526330e9951e9c9c18dfddcecf6f212",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "s2",
+        "bits": 2048,
+        "modulusHash": "0x0febb8635bc0c7f877a20df35f2affa370df0cfb3ff5348f57851291bea4d9bd",
+        "redcHash": "0x1ec7f6669b57c4c871f0dfc4be2a3898ec617793511fc004507f6cc3f395e0d0",
+        "seen": "2026-12-23"
+      },
+      {
+        "selector": "dkim1",
+        "bits": 1024,
+        "modulusHash": "0x1c1800281d31ddfadd8b4966dcef32734456d1b030f6eb1a5462e74e964fba6a",
+        "redcHash": "0x097e129f2c5bf81edab44d158563ebc2a7adf847550ed3fede444f3aaa3be18b",
+        "seen": "2026-12-23"
+      }
+    ]
+  },
+  {
+    "domain": "mju.ac.kr",
+    "name": "명지대학교",
+    "keys": []
+  }
+]

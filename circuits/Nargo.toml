@@ -1,0 +1,2 @@
+[workspace]
+members = ["core", "student_2048", "student_1024"]

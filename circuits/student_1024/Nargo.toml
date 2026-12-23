@@ -1,0 +1,9 @@
+[package]
+name = "zero_student_1024"
+type = "bin"
+authors = ["ZERO"]
+compiler_version = ">=1.0.0"
+
+[dependencies]
+zkemail = { tag = "v2.0.0", git = "https://github.com/zkemail/zkemail.nr", directory = "lib" }
+zero_core = { path = "../core" }

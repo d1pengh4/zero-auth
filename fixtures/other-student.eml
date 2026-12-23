@@ -1,0 +1,18 @@
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=test.ac.kr;
+ h=Content-Type: MIME-Version: Message-ID: Date: Subject: To: From;
+ q=dns/txt; s=zero2026; t=1798006912;
+ bh=V1vJDy2XdLF45+fNsFt8PL4SvZRQT6KL2EQqzZfUVi4=;
+ b=j17gtm6tI0SIj3TnrHW3kTqKzYPhXFR3/O7enrEoI1Ujb/sm4svUdNwOmUq7jcWyNISJkmG8b
+ e3N3ml8++2zFl2OATahWCmXzmZ6YCCjbm7tT9EPhnaRyUkUPVGv07EKoefUuras5Tk8GRqyLJ3/
+ TNh55XCyVTnrHQYlJPhv9JChnerljGyDFKUMc/v32UdNn9E0fbUZ31W0rlxsN9qObbHhT94CN0C
+ B/uBa1EVxpOTB9IEnfgCWwMB9ZRhVc5qBtOUhkCgKc9V1iaEcpujC2xXoIhH+hri2fbHqYfJfrf
+ nZrpP2AnHoZhP+skHRPkr1nzm9EcAxC8xr0AQK+VY3bQ==
+From: Hong Gildong <chulsoo@test.ac.kr>
+To: verify@zero.id
+Subject: hi
+Date: Wed, 23 Dec 2026 10:00:00 +0900
+Message-ID: <3p6e8cxc9p8@test.ac.kr>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+ZERO student verification
