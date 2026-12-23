@@ -37,6 +37,15 @@ const r = await verifyPass(p, { scope: "campus-market.kr", challenge, roots });
 
 서비스별 nullifier가 기기 비밀값에서 나오기 때문에, **중복 가입 방지와 "주소 목록으로도 역추적 불가"를 동시에** 만족합니다. 자세한 트레이드오프는 [SECURITY.md](SECURITY.md#4-1-zero-pass-한-번-등록-빠른-재사용)에 있습니다.
 
+## ZERO Connect: "ZERO로 인증하기" 버튼
+
+```ts
+const proof = await zeroConnect({ challenge, accept: ["university"] }); // 지갑 팝업 → 동의 → 약 1초 증명
+// 서버: verifyPass(proof, { scope: "https://campus-market.kr", challenge, roots })
+```
+
+지갑 팝업은 증명의 scope를 **요청한 페이지의 출처(origin)로 강제**합니다. 브라우저의 postMessage `event.origin`에서 가져오며 요청 값은 쓰지 않습니다. 그래서 피싱 사이트가 받아 간 증명은 진짜 서비스에서 통하지 않습니다. 데모: `demo/service.html`(서비스), `demo/connect.html`(지갑).
+
 ## 왜 ZERO인가
 
 | | 기존 인증 (메일 코드 / 증명서 업로드) | ZERO |
@@ -180,6 +189,7 @@ node scripts/record.mjs video && node scripts/make-video.mjs video   # 데모 �
 - [x] 셀렉터 탐색 확장 (국내 그룹웨어), 대량 발송 셀렉터 차단
 - [x] **실제 한국 기관 메일로 end-to-end 검증**: 삼성전자, 성균관대, 서울시립대. 대형 헤더 회로, simple 헤더 정규화 지원
 - [x] **ZERO Pass**: 한 번 등록 후 약 1초 재사용, 등록 로그와 서버 예제
+- [x] **ZERO Connect**: "ZERO로 인증하기" 버튼, 지갑 팝업, 출처 기반 scope (피싱 재사용 차단)
 - [ ] 더 많은 기관의 실제 메일 검증, 공공기관 셀렉터 수집
 - [ ] 외부 보안 감사
 - [ ] `.eml` 없는 흐름 (Gmail/Outlook API, 브라우저 안에서만, OAuth 클라이언트 필요)

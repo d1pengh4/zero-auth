@@ -17,8 +17,10 @@ const registry: Registry = JSON.parse(readFileSync(process.env.ZERO_REGISTRY ?? 
 const categories = [...new Set(registry.map((o) => o.category))];
 export const log = new EnrollmentLog(await Promise.all(categories.map((c) => buildSet(registry, c))), registry);
 
+// the log is public data, readable and writable from any wallet origin
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-headers": "content-type", "access-control-allow-methods": "GET, POST, OPTIONS" };
 const json = (res: ServerResponse, status: number, body: unknown) =>
-  res.writeHead(status, { "content-type": "application/json", "access-control-allow-origin": "*" }).end(JSON.stringify(body));
+  res.writeHead(status, { "content-type": "application/json", ...CORS }).end(JSON.stringify(body));
 
 async function body(req: IncomingMessage, limit = 64 * 1024) {
   let size = 0;
@@ -33,6 +35,7 @@ async function body(req: IncomingMessage, limit = 64 * 1024) {
 export const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url ?? "/", "http://x");
+    if (req.method === "OPTIONS") return res.writeHead(204, CORS).end();
     if (req.method === "POST" && url.pathname === "/enroll") {
       const { proof, commitment } = await body(req);
       const r = await log.enroll(proof, commitment);

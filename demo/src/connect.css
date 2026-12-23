@@ -1,0 +1,12 @@
+.wallet { max-width: 420px; margin: 0 auto; padding: 24px 18px; display: grid; gap: 20px; }
+.wallet .brand b { font-size: 18px; }
+.wallet-body { display: grid; gap: 14px; }
+.wallet h2 { margin: 0; font-size: 19px; line-height: 1.45; }
+.wallet .origin { font-family: var(--mono); color: var(--accent-2); word-break: break-all; }
+.wallet .muted { color: var(--muted); font-size: 14px; margin: 0; }
+.share { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; font-size: 14px; }
+.share .yes::before { content: "✓ "; color: var(--ok); }
+.share .no::before { content: "✗ "; color: var(--muted); }
+.share .no { color: var(--muted); }
+.wallet .row { display: flex; gap: 10px; }
+.wallet .row button { flex: 1; }

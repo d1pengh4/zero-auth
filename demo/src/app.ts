@@ -1,12 +1,15 @@
 import "./polyfill";
 import {
   prove, verify, preload, inspectEmail, buildSet, newDeviceSecret, decodePublicInputs,
-  enroll, provePass, verifyPass, EnrollmentLog,
+  enroll, provePass, verifyPass,
   type EmailInspection, type Registry, type RegistrySet, type ZeroProof, type ZeroPass,
 } from "../../sdk/src/index.js";
 import orgs from "../../registry/orgs.json";
+import { connectLog, type LogClient } from "./enroll-client";
 
-const registry = orgs as Registry;
+const testMode = new URLSearchParams(location.search).has("fixtures");
+// fixtures mode uses the fictional demo organizations' registry end to end
+const registry = (testMode ? (await import("../../fixtures/test-registry.json")).default : orgs) as Registry;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const threads = Math.min(navigator.hardwareConcurrency || 4, 8);
 // a real service would issue these; here the page plays both roles
@@ -19,7 +22,7 @@ let lastProof: ZeroProof | undefined;
 const sets = new Map<string, RegistrySet>();
 
 // dev only: ?fixtures=1 answers DNS for the fictional demo organizations so the flow can be tested end to end
-if (new URLSearchParams(location.search).has("fixtures")) {
+if (testMode) {
   const { default: dns } = await import("../../fixtures/test-dns.json");
   const realFetch = window.fetch.bind(window);
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -166,7 +169,7 @@ async function run(category: string) {
 
 // ---- ZERO Pass: in-page stand-in for the public enrollment log
 let lastCategory = "";
-let passLog: EnrollmentLog | undefined;
+let passLog: LogClient | undefined;
 let pass: ZeroPass | undefined;
 
 $("btn-enroll").addEventListener("click", async () => {
@@ -178,14 +181,14 @@ $("btn-enroll").addEventListener("click", async () => {
   const tick = setInterval(() => (progress.textContent = `등록 증명 생성 중… ${((performance.now() - t0) / 1000).toFixed(1)}s`), 100);
   try {
     const set = await setFor(lastCategory);
-    passLog ??= new EnrollmentLog([set], registry);
+    passLog ??= await connectLog(async () => [set], registry);
     const e = await enroll(raw, { set, inspection: info, revealDomain: $<HTMLInputElement>("opt-reveal").checked, threads });
     const r = await passLog.enroll(e.proof, e.commitment);
     clearInterval(tick);
     if (!r.ok) { progress.textContent = `등록 실패: ${r.reason}`; return; }
     pass = e.pass;
     try { localStorage.setItem("zero-pass", JSON.stringify(pass)); } catch {}
-    progress.textContent = `✓ 등록 완료 (${((performance.now() - t0) / 1000).toFixed(1)}s). 이제 메일 없이 가입해 보세요`;
+    progress.textContent = `✓ 등록 완료 (${((performance.now() - t0) / 1000).toFixed(1)}s, ${passLog.remote ? "공개 등록 서버" : "페이지 내 데모 로그"}). 이제 메일 없이 가입해 보세요`;
     $("services").hidden = false;
     $("passlog").hidden = false;
   } catch (err) {
@@ -204,9 +207,9 @@ $("services").addEventListener("click", async (ev) => {
   const challenge = crypto.randomUUID();
   const t0 = performance.now();
   try {
-    const p = await provePass(pass, { scope, challenge, leaves: passLog.leaves(pass.category), threads });
+    const p = await provePass(pass, { scope, challenge, leaves: await passLog.leaves(pass.category), threads });
     const ms = performance.now() - t0;
-    const r = await verifyPass(p, { scope, challenge, roots: passLog.acceptedRoots() });
+    const r = await verifyPass(p, { scope, challenge, roots: await passLog.roots() });
     const row = `<tr><td>${esc(b.textContent!.replace(" 가입", ""))}</td><td>${(ms / 1000).toFixed(2)}s</td><td>${r.valid ? r.nullifier.slice(0, 14) + "…" : "-"}</td>
       <td class="${r.valid ? "ok" : "bad"}">${r.valid ? `✓ ${esc(r.domain ?? (CATEGORY_LABEL[r.category] ?? r.category) + " 소속")}` : esc(r.reason)}</td></tr>`;
     $("passlog").querySelector("tbody")!.insertAdjacentHTML("beforeend", row);
