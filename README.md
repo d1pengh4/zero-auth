@@ -6,6 +6,8 @@
 
 zero-auth는 이 질문에 예/아니오만 전달한다.
 
+**데모: https://zero-auth.vercel.app** (시나리오 데모) · [내 메일로 인증하기](https://zero-auth.vercel.app/app.html) · [ZERO Connect 데모 서비스](https://zero-auth.vercel.app/service.html)
+
 ![데모 화면](docs/demo.png)
 
 ## 원리
@@ -98,7 +100,7 @@ const r = await verify(proof, { scope: "campus-market.kr", challenge, accept: [u
 if (r.valid) saveMember(r.nullifier);   // 저장하는 건 이 값 하나
 ```
 
-`sdk/examples/`에 가입 처리 서버(`verifier-server.ts`)와 ZERO Pass 등록 서버(`enrollment-server.ts`)가 있다.
+`sdk/examples/`에 가입 처리 서버(`verifier-server.ts`)와 ZERO Pass 등록 서버(`enrollment-server.ts`)가 있다. 배포판은 등록 API를 Vercel 함수(`api/enroll.ts`)로, 등록 로그를 Supabase에 둔다. 로그는 누구나 읽을 수 있고, 쓰기는 증명을 검증한 API만 할 수 있다.
 
 ## 숫자
 
