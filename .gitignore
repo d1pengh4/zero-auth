@@ -5,3 +5,4 @@ fixtures/*.pem
 demo/video/raw.webm
 demo/video/*.json
 *.png
+!docs/*.png
