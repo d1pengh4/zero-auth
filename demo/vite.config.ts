@@ -22,7 +22,7 @@ const selectiveIsolation = {
 };
 
 export default defineConfig({
-  plugins: [selectiveIsolation, nodePolyfills({ include: ["buffer", "crypto", "stream", "util", "events", "process", "string_decoder", "timers"], globals: { Buffer: false, global: false, process: false } })],
+  plugins: [selectiveIsolation, nodePolyfills({ include: ["buffer", "crypto", "stream", "util", "events", "process", "string_decoder", "timers"], globals: { Buffer: "build", global: "build", process: "build" } })],
   resolve: {
     alias: {
       "vite-plugin-node-polyfills/shims/buffer": shim("buffer"),

@@ -16,7 +16,7 @@ import vks from "../circuit/vks.json" with { type: "json" };
 import { prove, verify, decodePublicInputs, type ZeroProof } from "./proof.js";
 import { newDeviceSecret, type PrepareOptions } from "./inputs.js";
 import { domainLimbs, poseidon2, toHex, type Category, type Registry, type RegistrySet } from "./registry.js";
-import { crsPath } from "./env.js";
+import { crsPath, fromBase64 } from "./env.js";
 import { scopeToField } from "./scope.js";
 
 export const MEMBER_DEPTH = 20;
@@ -140,7 +140,7 @@ export async function enroll(
 
 let passBackend: UltraHonkBackend | undefined;
 let passVerifier: BarretenbergVerifier | undefined;
-const PASS_VK = new Uint8Array(Buffer.from((vks as Record<string, string>).pass, "base64"));
+const PASS_VK = fromBase64((vks as Record<string, string>).pass);
 
 /** Sign in to a service with the stored Pass (~1s). `leaves` is the category's public member list. */
 export async function provePass(

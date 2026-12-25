@@ -6,7 +6,7 @@ import c1024L from "../circuit/zero_email_1024_large.json" with { type: "json" }
 import c2048L from "../circuit/zero_email_2048_large.json" with { type: "json" };
 import vks from "../circuit/vks.json" with { type: "json" };
 import { prepareEmailInputs, type KeyBits, type PrepareOptions } from "./inputs.js";
-import { crsPath } from "./env.js";
+import { crsPath, fromBase64 } from "./env.js";
 import { scopeToField } from "./scope.js";
 import { destroyHasher, toHex, type Category, type Registry, type RegistrySet } from "./registry.js";
 
@@ -71,7 +71,7 @@ const CIRCUITS: Record<CircuitId, CompiledCircuit> = {
   "2048-large": c2048L as CompiledCircuit,
 };
 const VKS = Object.fromEntries(
-  Object.entries(vks).map(([id, b64]) => [id, new Uint8Array(Buffer.from(b64 as string, "base64"))]),
+  Object.entries(vks).map(([id, b64]) => [id, fromBase64(b64 as string)]),
 ) as Record<CircuitId, Uint8Array>;
 
 const backends = new Map<CircuitId, UltraHonkBackend>();
