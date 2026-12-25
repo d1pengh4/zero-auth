@@ -188,7 +188,7 @@ $("btn-enroll").addEventListener("click", async () => {
     if (!r.ok) { progress.textContent = `등록 실패: ${r.reason}`; return; }
     pass = e.pass;
     try { localStorage.setItem("zero-pass", JSON.stringify(pass)); } catch {}
-    progress.textContent = `✓ 등록 완료 (${((performance.now() - t0) / 1000).toFixed(1)}s, ${passLog.remote ? "공개 등록 서버" : "페이지 내 데모 로그"}). 이제 메일 없이 가입해 보세요`;
+    progress.textContent = `✓ 등록 완료 (${((performance.now() - t0) / 1000).toFixed(1)}s, ${passLog.kind === "in-page" ? "페이지 내 데모 로그" : "공개 등록 로그"}). 이제 메일 없이 가입해 보세요`;
     $("services").hidden = false;
     $("passlog").hidden = false;
   } catch (err) {

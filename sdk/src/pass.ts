@@ -16,6 +16,7 @@ import vks from "../circuit/vks.json" with { type: "json" };
 import { prove, verify, decodePublicInputs, type ZeroProof } from "./proof.js";
 import { newDeviceSecret, type PrepareOptions } from "./inputs.js";
 import { domainLimbs, poseidon2, toHex, type Category, type Registry, type RegistrySet } from "./registry.js";
+import { crsPath } from "./env.js";
 import { scopeToField } from "./scope.js";
 
 export const MEMBER_DEPTH = 20;
@@ -216,7 +217,7 @@ export async function verifyPass(
     const now = opts.now ?? Math.floor(Date.now() / 1000);
     if (out.minTimestamp < now - opts.maxAgeDays * 86400) return { valid: false as const, reason: `Must be fresher than ${opts.maxAgeDays} days` };
   }
-  passVerifier ??= new BarretenbergVerifier({ threads: 1 });
+  passVerifier ??= new BarretenbergVerifier({ threads: 1, crsPath: crsPath() });
   const ok = await passVerifier
     .verifyUltraHonkProof({ proof: new Uint8Array(Buffer.from(p.proof, "base64")), publicInputs: p.publicInputs }, PASS_VK)
     .catch(() => false);

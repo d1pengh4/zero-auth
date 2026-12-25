@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "cd sdk && npm ci && cd ../demo && npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "demo/dist",
+  "functions": {
+    "api/enroll.ts": {
+      "memory": 2048,
+      "maxDuration": 60,
+      "includeFiles": "{registry/orgs.json,sdk/dist/**,sdk/node_modules/@aztec/bb.js/dest/node/**}"
+    }
+  },
+  "headers": [
+    {
+      "source": "/((?!connect\\.html|service\\.html).*)",
+      "headers": [
+        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+        { "key": "Cross-Origin-Embedder-Policy", "value": "require-corp" }
+      ]
+    }
+  ]
+}

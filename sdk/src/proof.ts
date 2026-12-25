@@ -6,6 +6,7 @@ import c1024L from "../circuit/zero_email_1024_large.json" with { type: "json" }
 import c2048L from "../circuit/zero_email_2048_large.json" with { type: "json" };
 import vks from "../circuit/vks.json" with { type: "json" };
 import { prepareEmailInputs, type KeyBits, type PrepareOptions } from "./inputs.js";
+import { crsPath } from "./env.js";
 import { scopeToField } from "./scope.js";
 import { destroyHasher, toHex, type Category, type Registry, type RegistrySet } from "./registry.js";
 
@@ -147,7 +148,7 @@ export async function verify(p: ZeroProof, opts: VerifyOptions): Promise<Verifie
     }
   }
 
-  verifier ??= new BarretenbergVerifier({ threads: 1 });
+  verifier ??= new BarretenbergVerifier({ threads: 1, crsPath: crsPath() });
   const ok = await verifier
     .verifyUltraHonkProof({ proof: new Uint8Array(Buffer.from(p.proof, "base64")), publicInputs: p.publicInputs }, VKS[circuitId(p.keyBits, p.large)])
     .catch(() => false);

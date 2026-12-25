@@ -6,7 +6,9 @@ import { connectLog } from "./enroll-client";
 
 const $ = (id: string) => document.getElementById(id)!;
 const testMode = new URLSearchParams(location.search).has("fixtures");
-const walletUrl = `http://localhost:5199/connect.html${testMode ? "?fixtures=1" : ""}`;
+// the wallet lives on the ZERO origin; in local dev that is localhost:5199 so a 127.0.0.1 service is a different origin
+const walletOrigin = location.hostname === "127.0.0.1" ? "http://localhost:5199" : location.origin;
+const walletUrl = `${walletOrigin}/connect.html${testMode ? "?fixtures=1" : ""}`;
 $("origin").textContent = `이 서비스의 scope: ${location.origin}`;
 
 $("zero-btn").addEventListener("click", async () => {

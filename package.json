@@ -1,0 +1,9 @@
+{
+  "name": "zero-auth",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "build": "cd sdk && npx tsc && cd ../demo && npx vite build"
+  }
+}
