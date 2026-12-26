@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZERO 체크인 · 참가자</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/app.css" />
+    <link rel="stylesheet" href="/src/checkin.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="logo">0</span><div><b>ZERO 체크인</b><small>데이커 대회 참가 자격 확인 · 프로토타입</small></div></div>
+      <nav class="tabs"><a class="tablink active" href="/checkin.html">참가자 화면</a><a class="tablink" href="/console.html">운영자 화면</a></nav>
+    </header>
+
+    <main class="app">
+      <section class="panel contest">
+        <div class="contest-head">
+          <span class="badge">모집중</span>
+          <h1>제1회 캠퍼스 데이터 챌린지</h1>
+          <p class="muted">주최 데이커 (가상 대회) · 리더보드형 · 하루 5회 제출</p>
+        </div>
+        <div class="rule">
+          <b>참가 자격</b> 국내 대학(원) 재학·휴학생, 졸업생 제외. 1인 1계정만 참가할 수 있어요.
+        </div>
+        <div class="account">
+          <span>현재 로그인 계정</span>
+          <select id="account"><option value="acct-A">계정 A · campus_kim</option><option value="acct-B">계정 B · data_k (같은 사람의 두 번째 계정이라고 가정)</option></select>
+        </div>
+      </section>
+
+      <section class="panel" id="step-intro">
+        <div class="panel-head"><span class="dot"></span>1. ZERO로 참가 자격 확인 <em>서류 제출 없음</em></div>
+        <div class="share">
+          <div class="yes">데이커에 넘어가는 것: "국내 대학 소속" 사실, 이 대회 전용 식별값</div>
+          <div class="yes">원하면: 학교 이름</div>
+          <div class="no">넘어가지 않는 것: 이메일 주소, 이름, 학번, 메일 내용</div>
+        </div>
+        <div class="choices">
+          <button class="primary" id="btn-sample-a">예시 메일로 체험하기 (가상 대학 test.ac.kr)</button>
+          <label class="secondary filebtn">내 학교 메일(.eml)로 해 보기<input type="file" id="file" accept=".eml,message/rfc822" hidden /></label>
+        </div>
+        <p class="muted small" id="hint">예시 메일은 데모용 가상 대학의 서명이 붙은 메일이에요. 내 메일을 쓰면 실제 학교 레지스트리로 확인해요. 어느 쪽이든 메일은 이 브라우저 밖으로 나가지 않아요.</p>
+      </section>
+
+      <section class="panel" id="step-work" hidden>
+        <div class="panel-head"><span class="dot"></span>2. 확인 중</div>
+        <div class="facts" id="facts"></div>
+        <div class="problems" id="problems"></div>
+        <label class="toggle"><input type="checkbox" id="opt-reveal" /><span></span>학교 이름도 공개하기</label>
+        <ol class="steps" id="steps">
+          <li data-step="dkim">학교 메일 서버의 전자서명 확인</li>
+          <li data-step="witness">회로 실행</li>
+          <li data-step="proof">영지식증명 생성 <span class="timer" id="timer"></span></li>
+        </ol>
+      </section>
+
+      <section class="panel" id="step-done" hidden>
+        <div class="panel-head"><span class="dot"></span>3. 결과</div>
+        <div id="result"></div>
+        <div class="dupdemo" id="dupdemo" hidden>
+          <p class="small"><b>1인 1계정 확인을 체험해 보세요.</b> 위에서 <b>계정 B</b>로 바꾸고, 같은 사람의 다른 메일로 체크인하면 어떻게 되는지 봅니다.</p>
+          <button class="secondary" id="btn-sample-b">계정 B로 바꿔서, 같은 사람의 다른 메일로 체크인</button>
+        </div>
+        <details class="guide"><summary>데이커 서버가 실제로 저장한 것</summary><pre class="public" id="stored"></pre></details>
+      </section>
+    </main>
+    <footer class="foot">DACON 월간 해커톤 HUMAN IN THE LOOP 출품 프로토타입 · 기반 기술 <a href="https://github.com/d1pengh4/zero-auth">zero-auth</a> (오픈소스)</footer>
+    <script type="module" src="/src/polyfill.ts"></script>
+    <script type="module" src="/src/checkin.ts"></script>
+  </body>
+</html>

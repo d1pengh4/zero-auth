@@ -36,5 +36,5 @@ export default defineConfig({
     esbuildOptions: { target: "esnext" },
     exclude: ["@noir-lang/noirc_abi", "@noir-lang/acvm_js", "@aztec/bb.js"],
   },
-  build: { target: "esnext", rollupOptions: { input: { index: "index.html", app: "app.html", connect: "connect.html", service: "service.html" } } },
+  build: { target: "esnext", rollupOptions: { input: { index: "index.html", app: "app.html", connect: "connect.html", service: "service.html", checkin: "checkin.html", console: "console.html" } } },
 });

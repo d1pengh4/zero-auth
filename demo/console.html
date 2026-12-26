@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ZERO 체크인 · 운영자</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/app.css" />
+    <link rel="stylesheet" href="/src/checkin.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand"><span class="logo">0</span><div><b>ZERO 체크인</b><small>데이커 대회 참가 자격 확인 · 프로토타입</small></div></div>
+      <nav class="tabs"><a class="tablink" href="/checkin.html">참가자 화면</a><a class="tablink active" href="/console.html">운영자 화면</a></nav>
+    </header>
+
+    <main class="app console">
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>② 자격 정책 도우미 <em>AI는 초안만, 적용은 운영자 승인 후</em></div>
+        <div class="row">
+          <label class="muted small" for="rule">대회 공고의 참가 자격 문구</label>
+          <select id="samples"></select>
+          <textarea id="rule"></textarea>
+          <button class="primary" id="btn-draft">AI 초안 만들기</button>
+        </div>
+        <div id="policy"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>③ 중복 참가 의심 탐지 <em>제1회 캠퍼스 데이터 챌린지 (가상 제출 기록)</em></div>
+        <p class="muted small">계정 100개의 제출 기록에서, 한 사람이 두 계정을 번갈아 쓰는 패턴을 찾아요. 의심 목록은 <b>판정이 아니에요.</b> 확인이 필요한 계정에만 ZERO 체크인을 요청하고, 결론은 증명이 내요.</p>
+        <div class="metric" id="metric"></div>
+        <div class="suspects" id="suspects"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><span class="dot"></span>운영자 판단 기록</div>
+        <p class="muted small">AI 제안과 운영자 결정, 증명 결과를 나눠서 남겨요. 데이커가 받은 개인정보는 이 기록에도 없어요.</p>
+        <pre class="public" id="log">아직 기록이 없어요.</pre>
+      </section>
+    </main>
+    <footer class="foot">DACON 월간 해커톤 HUMAN IN THE LOOP 출품 프로토타입 · 기반 기술 <a href="https://github.com/d1pengh4/zero-auth">zero-auth</a> (오픈소스)</footer>
+    <script type="module" src="/src/polyfill.ts"></script>
+    <script type="module" src="/src/console.ts"></script>
+  </body>
+</html>
