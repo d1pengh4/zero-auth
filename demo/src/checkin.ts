@@ -120,7 +120,7 @@ async function checkIn(raw: string | Uint8Array, demo: boolean) {
     const label = r.organization ?? "국내 대학 (학교 이름 비공개)";
     if (owner && owner !== account) {
       $("result").innerHTML = `<div class="verdict dup"><h3>⚠️ 이미 다른 계정으로 참가 중인 사람이에요</h3>
-        <p>이 사람은 <b>${owner === "acct-A" ? "계정 A" : "계정 B"}</b>로 이미 체크인했어요. 메일 주소가 달라도, 대소문자를 바꿔도 같은 사람이면 같은 식별값이 나와요. 운영진은 누구인지 몰라도 "같은 사람"이라는 것만은 확실히 알 수 있어요.</p>
+        <p>이 사람은 <b>${owner === "acct-A" ? "계정 A" : "계정 B"}</b>로 이미 체크인했어요. 같은 학교 메일 계정이면 다른 날 보낸 메일이든, 주소의 대소문자를 바꿨든 같은 식별값이 나와요. 운영진은 누구인지 몰라도 "같은 사람"이라는 것만은 확실히 알 수 있어요.</p>
         <div class="meta">대회 식별값 ${r.nullifier!.slice(0, 18)}… · 검증 ${vms}ms</div></div>`;
       $("dupdemo").hidden = true;
       $("stored").textContent = "새로 저장한 것 없음: 이미 등록된 대회 식별값이라 이 계정의 참가를 막았어요.";
